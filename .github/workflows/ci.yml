@@ -12,10 +12,16 @@ permissions:
 
 jobs:
   host:
-    name: Host build and tests
-    runs-on: ubuntu-latest
+    name: Host build and tests (glibc 2.35)
+    # Build on 22.04 so the released Linux tools run on older desktops.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: Report toolchain
+        run: |
+          cmake --version | head -1
+          g++ --version | head -1
+          ldd --version | head -1
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
