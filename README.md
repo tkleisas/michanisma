@@ -213,7 +213,7 @@ Slice 1 is running on a physical Android 15 device:
 - 128×64 display authored at 1× and rendered entirely in C++: one
   four-level framebuffer, integer-scaled, with theme palettes from mono to
   a fixed 16-colour home-computer look.
-- Three banks of six pages plus `MOR`, fixed-width footer tabs; 2×4
+- Four banks of six pages plus `MOR`, fixed-width footer tabs; 2×4
   visual grid by default, six-row LIST as the secondary view.
 - Waveform view with start/end markers and a live playhead; 1000-step
   resolution on the jog, four decimals on screen, FINE for quarter steps.
