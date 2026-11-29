@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to Michanisma are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-11-30
+
+First public release.
+
+### Added
+
+- Eight-track C++20 groovebox engine with four-voice polyphony per track.
+- BOREAS, SAMPLER, DRUM, GRANULAR, PHYSICAL and FM4 machines.
+- Shared 128x64 renderer with WHITE, RED, GREEN and fixed 16-colour COLOR
+  themes, plus LCD/PANEL scope.
+- 24 pages across four banks; 2x4 grid and six-row list views.
+- Ten reverbs, ten delays, per-track sends, MIX and MST pages.
+- 16 patterns with probability, ratchets, chord steps, per-step p-locks
+  and pattern swing.
+- Per-track MIDI FX: arp (X1/8-X8), chord memory and pitch.
+- Motion modulation from accelerometer and gyroscope.
+- Android app with Oboe audio, USB/virtual/Bluetooth LE MIDI, port picker,
+  sample import, project library, and WAV/OGG pattern and song export.
+- Headless render tool, 23 host regression tests, and Android JVM tests.
+- GitHub Actions CI for Linux host tools and Android debug/release APKs;
+  `v*` tags publish a GitHub release.
+
+### Notes
+
+- Release APKs on the GitHub release page are signed with the Android debug
+  key so they are installable. Use a private keystore for store builds.
+- The VST3 wrapper is planned for a later release.
+
+[0.1.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.1.0

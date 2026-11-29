@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Host build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel 4
+      - name: Render smoke frame
+        run: ./build/mich_render /tmp/michanisma
+      - name: Package host tools
+        run: |
+          mkdir -p dist/host
+          cp build/mich_render dist/host/
+          cp build/mich_ui_audit dist/host/
+          cp README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md dist/host/
+          tar -C dist -czf "michanisma-${GITHUB_REF_NAME#v}-linux-x86_64.tar.gz" host
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-linux
+          path: michanisma-*-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  android:
+    name: Android debug and release APKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK/NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" \
+            "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Build and unit-test APKs
+        run: >-
+          ./gradlew --no-daemon
+          :app:testDebugUnitTest
+          :app:assembleDebug
+          :app:assembleRelease
+      - name: Package APKs
+        run: |
+          mkdir -p dist/android
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "dist/android/michanisma-${GITHUB_REF_NAME#v}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk \
+             "dist/android/michanisma-${GITHUB_REF_NAME#v}-release.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apks
+          path: dist/android/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ host, android ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: List artifacts
+        run: find artifacts -type f -maxdepth 3 -print
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Michanisma ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/host-linux/*.tar.gz
+            artifacts/android-apks/*.apk
