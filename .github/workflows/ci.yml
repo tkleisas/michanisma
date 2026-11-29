@@ -67,12 +67,33 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-${{ runner.os }}-
+      - name: Write release keystore
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/michanisma-release.jks"
+          test -s "$RUNNER_TEMP/michanisma-release.jks"
+          {
+            echo "MICH_KEYSTORE=$RUNNER_TEMP/michanisma-release.jks"
+            echo "MICH_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "MICH_KEY_ALIAS=$KEY_ALIAS"
+            echo "MICH_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Build and unit-test APKs
         run: >-
           ./gradlew --no-daemon
           :app:testDebugUnitTest
           :app:assembleDebug
           :app:assembleRelease
+      - name: Verify release signature
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify \
+            app/build/outputs/apk/release/app-release.apk
       - name: Package APKs
         run: |
           mkdir -p dist/android

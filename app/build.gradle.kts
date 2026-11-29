@@ -4,6 +4,18 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseStore = System.getenv("MICH_KEYSTORE")
+val releaseStorePassword = System.getenv("MICH_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("MICH_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("MICH_KEY_PASSWORD")
+val hasReleaseKey = listOf(
+    releaseStore,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() } && releaseStore != null &&
+    file(releaseStore).exists()
+
 android {
     namespace = "com.tkleisas.michanisma"
     compileSdk = 36
@@ -45,12 +57,25 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseStore!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // CI releases intentionally use the debug key so the APK is
-            // installable. Replace with a private signing config for stores.
-            signingConfig = signingConfigs.getByName("debug")
+            // Tagged CI builds provide a stable release key through
+            // repository secrets. Local builds without those variables
+            // fall back to the debug key so the APK stays installable.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 

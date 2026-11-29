@@ -334,9 +334,10 @@ release with:
 - `michanisma-<version>-debug.apk`
 - `michanisma-<version>-release.apk`
 
-The release APK is signed with the standard Android debug key so it is
-installable from the release page; use a private keystore for store
-distribution. Version `0.1.0` is tagged `v0.1.0`.
+Tagged release APKs use a dedicated release key stored in repository
+secrets; local builds without those variables fall back to the debug key.
+See [`docs/release.md`](docs/release.md) for signing and local reproduction.
+Version `0.1.0` is tagged `v0.1.0`.
 
 ## Latency
 
