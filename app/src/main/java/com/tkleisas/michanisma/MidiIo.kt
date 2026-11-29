@@ -251,7 +251,9 @@ class MidiIo(private val context: Context, private val native: Native) : AutoClo
             m.openBluetoothDevice(device, { midi ->
                 bleConnecting -= address
                 bleCandidates[address]?.connecting = false
-                if (midi == null || closed) {
+                if (midi == null || closed ||
+                    savedBle.none { it.first == address }
+                ) {
                     midi?.close()
                     notifyChanged()
                     return@openBluetoothDevice
