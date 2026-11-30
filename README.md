@@ -8,7 +8,7 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.3.0** ([changelog](CHANGELOG.md)).
+Current release: **0.3.1** ([changelog](CHANGELOG.md)).
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
@@ -287,6 +287,7 @@ cmake --build build -j
 ./build/mich_host_sync_check
 ./build/mich_step_page_check
 ./build/mich_step_record_check
+./build/mich_version_check
 ```
 
 `mich_plock_check` renders the same step with and without a cutoff lock and
@@ -319,7 +320,8 @@ including the UI settings page and checks MCH/SET/UI hitboxes.
 `mich_host_sync_check` covers PPQ alignment and base-value automation;
 `mich_step_page_check` covers 64/128-step paging; `mich_step_record_check`
 covers step entry, chord grouping, overwrite and live record;
-`mich_plugin_check` exercises the VST3 processor.
+`mich_version_check` checks the tag-derived version header; `mich_plugin_check`
+exercises the VST3 processor.
 
 Writes `/tmp/mich.wav`, one PPM per parameter page, a LIST-view frame and
 the value-popup frame. No audio device or DAW required.
@@ -392,7 +394,8 @@ release with:
 Tagged release APKs use a dedicated release key stored in repository
 secrets; local builds without those variables fall back to the debug key.
 See [`docs/release.md`](docs/release.md) for signing and local reproduction.
-Version `0.3.0` is tagged `v0.3.0`.
+The public version comes from the git tag (`git describe`); `VERSION` is only
+a fallback for source tarballs. Version `0.3.1` is tagged `v0.3.1`.
 
 ## Latency
 

@@ -7,7 +7,7 @@ Michanisma uses GitHub Actions for CI and tagged releases.
 `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and `v*`
 tags:
 
-- **Host** builds with CMake on Ubuntu 22.04 (glibc 2.35), runs the 26
+- **Host** builds with CMake on Ubuntu 22.04 (glibc 2.35), runs the 27
   CTest checks, renders a smoke frame, and packages
   `michanisma-<version>-linux-x86_64.tar.gz`.
 - **Android** runs the JVM unit tests, builds debug and release APKs, checks
@@ -44,6 +44,11 @@ future APKs cannot update an existing installation without an uninstall.
 
 ## Versioning
 
-- `VERSION` and `app/build.gradle.kts` carry the public version (`0.3.0`).
-- `versionCode` increments for every published Android build.
-- Each release is tagged `v<version>`, for example `v0.3.0`.
+- `scripts/version.sh` is the only version resolver. It uses the exact
+  `v*` tag, otherwise `git describe`, and falls back to `VERSION` only when
+  the source has no git metadata.
+- CMake generates `mich/version.hpp` from it; the UI and VST3 use that.
+- Gradle uses the same script for `versionName` and derives `versionCode`
+  as `major*10000 + minor*100 + patch`.
+- Each release is tagged `v<version>`, for example `v0.3.1`. CI checks out
+  full history/tags so the tag is visible to the build.

@@ -4,6 +4,23 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+fun scriptVersion(vararg args: String): String? = try {
+    providers.exec {
+        workingDir = rootProject.projectDir
+        commandLine(
+            "bash",
+            rootProject.file("scripts/version.sh").absolutePath,
+            *args,
+        )
+    }.standardOutput.asText.get().trim().ifEmpty { null }
+} catch (_: Exception) {
+    null
+}
+
+val fallbackVersion = rootProject.file("VERSION").readText().trim()
+val appVersionName = scriptVersion("--full") ?: fallbackVersion
+val appVersionCode = scriptVersion("--code")?.toIntOrNull() ?: 1
+
 val releaseStore = System.getenv("MICH_KEYSTORE")
 val releaseStorePassword = System.getenv("MICH_KEYSTORE_PASSWORD")
 val releaseKeyAlias = System.getenv("MICH_KEY_ALIAS")
@@ -25,8 +42,8 @@ android {
         applicationId = "com.tkleisas.michanisma"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         ndk {
             abiFilters += listOf("arm64-v8a")

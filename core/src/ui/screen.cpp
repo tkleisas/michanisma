@@ -1,5 +1,7 @@
 #include "mich/ui/screen.hpp"
 
+#include "mich/version.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -1592,7 +1594,7 @@ void Screen::draw(Canvas& c, const Engine& e, uint64_t nowMs) {
         const char* values[4] = {
             e.midiFocus() ? "FOCUS" : "CHAN",
             kPopups[std::clamp(e.popupMode(), 0, 2)],
-            project, "0.1.0"};
+            project, MICH_VERSION};
         for (int r = 0; r < 4; ++r) {
             const int y = 17 + r * 8;
             const bool sel = r == e.row();

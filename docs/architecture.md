@@ -239,6 +239,7 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   round-trips above step 32.
 - `tools/step_record_check.cpp` checks step selection, chord grouping,
   overwrite and live-record behavior.
+- `tools/version_check.cpp` checks the tag-derived `mich/version.hpp`.
 - `plugin/tests/plugin_check.cpp` runs the VST3 processor headlessly:
   parameters, audio, MIDI, host PPQ sync and state restore.
 - `app/src/test/.../MidiSelectionTest.kt` checks MIDI port keys, BLE

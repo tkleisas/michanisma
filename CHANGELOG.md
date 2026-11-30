@@ -4,6 +4,16 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-11-30
+
+### Fixed
+
+- The on-screen UI version was hardcoded to `0.1.0`.
+- Android `versionName`, the VST3/CMake version and the generated
+  `mich/version.hpp` now all come from the git tag via `scripts/version.sh`.
+  `versionCode` is derived from the same semantic version.
+- CI checks out tags so tagged builds report the tag version exactly.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
@@ -76,6 +86,7 @@ First public release.
 - The Android app remains the reference frontend; the VST3 uses the same
   renderer and engine.
 
+[0.3.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.1
 [0.3.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.0
 [0.2.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.1
 [0.2.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.0

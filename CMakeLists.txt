@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
-file(READ ${CMAKE_CURRENT_SOURCE_DIR}/VERSION MICH_VERSION)
-string(STRIP "${MICH_VERSION}" MICH_VERSION)
-project(Michanisma VERSION ${MICH_VERSION} LANGUAGES C CXX)
+
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/MichVersion.cmake)
+
+project(Michanisma VERSION ${MICH_VERSION_NUMERIC} LANGUAGES C CXX)
 
 include(CTest)
 
@@ -102,6 +103,9 @@ if(MICH_BUILD_TOOLS)
     add_executable(mich_step_record_check tools/step_record_check.cpp)
     target_link_libraries(mich_step_record_check PRIVATE mich_core)
 
+    add_executable(mich_version_check tools/version_check.cpp)
+    target_link_libraries(mich_version_check PRIVATE mich_core)
+
     set(MICH_TESTS
         mich_plock_check
         mich_drum_check
@@ -128,7 +132,8 @@ if(MICH_BUILD_TOOLS)
         mich_ui_layout_check
         mich_host_sync_check
         mich_step_page_check
-        mich_step_record_check)
+        mich_step_record_check
+        mich_version_check)
     foreach(test ${MICH_TESTS})
         add_test(NAME ${test} COMMAND ${test})
     endforeach()

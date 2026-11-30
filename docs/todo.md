@@ -173,6 +173,14 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Per-step probability/ratchet should gain direct p-lock/trig-condition
   integration later.
 
+## Done: tag-derived versioning
+
+- `scripts/version.sh` resolves the exact `v*` tag (then `git describe`,
+  then `VERSION`), and CMake generates `mich/version.hpp` from it.
+- Android `versionName` and `versionCode` use the same script.
+- CI fetches tags; the UI page and VST3 now report the release version.
+- `mich_version_check` covers the generated header.
+
 ## Done: step entry workflow
 
 - REC + stopped: tap a step to arm it, play notes or held chords, and the

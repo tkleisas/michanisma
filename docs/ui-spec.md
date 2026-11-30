@@ -314,7 +314,8 @@ the display but uses a silkscreen sans for labels, never the 128×64 face.
   dot blinks on incoming notes. `POPUP` cycles `FULL`/`SMALL`/`OFF`:
   FULL is the 47 px alternate body view, SMALL is a one-line header
   readout, OFF hides the overlay entirely. `PROJECT` and `VERSION` are
-  read-only. The popup mode and MIDI routing save with the project.
+  read-only; `VERSION` is generated from the git tag at build time. The popup
+  mode and MIDI routing save with the project.
 - **Themes:** the renderer uses sixteen semantic colour roles. WHITE is a
   monochrome display; RED is bright red LED; GREEN is phosphor green;
   COLOR is the full fixed 16-colour home-computer palette. LCD scope leaves

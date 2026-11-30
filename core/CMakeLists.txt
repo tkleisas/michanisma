@@ -49,9 +49,18 @@ add_library(mich_core STATIC
     src/ui/canvas.cpp
     src/ui/screen.cpp)
 
-target_include_directories(mich_core PUBLIC include)
+target_include_directories(mich_core PUBLIC include ${MICH_GENERATED_DIR})
 target_include_directories(mich_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third_party)
 target_compile_features(mich_core PUBLIC cxx_std_20)
 target_link_libraries(mich_core PUBLIC mich_vorbis)
 set_target_properties(mich_core mich_vorbis mich_ogg PROPERTIES
     POSITION_INDEPENDENT_CODE ON)
+
+if(BASH_PROGRAM)
+    add_custom_target(mich_version_header ALL
+        COMMAND ${BASH_PROGRAM} ${MICH_VERSION_SCRIPT}
+                --header ${MICH_GENERATED_DIR}/mich/version.hpp
+        BYPRODUCTS ${MICH_GENERATED_DIR}/mich/version.hpp
+        VERBATIM)
+    add_dependencies(mich_core mich_version_header)
+endif()
