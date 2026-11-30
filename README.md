@@ -8,7 +8,7 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.3.1** ([changelog](CHANGELOG.md)).
+Current release: **0.3.2** ([changelog](CHANGELOG.md)) · [website](https://tkleisas.github.io/michanisma/) · [privacy](https://tkleisas.github.io/michanisma/privacy.html)
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
@@ -250,7 +250,8 @@ app/           Android: Compose shell, JNI bridge, Oboe callback
 third_party/   nlohmann/json, libogg, libvorbis
 tools/render/  headless audio renderer and UI frame dumper
 tools/fontgen/ glyph source → generated font header
-docs/          architecture, display spec, proportion study
+docs/          architecture, display spec, GitHub Pages site, privacy policy
+playstore/     Play Store icon, feature graphic, screenshots and listing copy
 ```
 
 ## Build
@@ -370,6 +371,23 @@ JAVA_HOME=/path/to/jdk17 ./gradlew :app:installDebug
 The app is landscape, fullscreen, and starts stopped. Press **PLAY**.
 `MIDI` opens port setup; selected ports are remembered across launches.
 
+For a Play Store bundle:
+
+```sh
+./gradlew :app:bundleRelease
+```
+
+Outputs:
+
+- `app/build/outputs/bundle/release/app-release.aab`
+- `app/build/outputs/mapping/release/mapping.txt`
+
+R8 full mode and resource shrinking are enabled for release. Native
+libraries are uncompressed, 16 KB ELF-aligned and 16 KB zip-aligned through
+AGP 8.10.1. CI verifies the AAB with `bundletool` and `zipalign` before
+publishing it. Privacy policy and Play listing copy live in `docs/privacy.html`
+and `playstore/`.
+
 ### Font
 
 Edit `tools/fontgen/font.py`, then:
@@ -390,12 +408,14 @@ release with:
 - `michanisma-<version>-linux-vst3.tar.gz` (VST3, standalone and docs)
 - `michanisma-<version>-debug.apk`
 - `michanisma-<version>-release.apk`
+- `michanisma-<version>.aab` (Play Store bundle)
+- `michanisma-<version>-mapping.txt` (R8 deobfuscation)
 
 Tagged release APKs use a dedicated release key stored in repository
 secrets; local builds without those variables fall back to the debug key.
 See [`docs/release.md`](docs/release.md) for signing and local reproduction.
 The public version comes from the git tag (`git describe`); `VERSION` is only
-a fallback for source tarballs. Version `0.3.1` is tagged `v0.3.1`.
+a fallback for source tarballs. Version `0.3.2` is tagged `v0.3.2`.
 
 ## Latency
 

@@ -22,6 +22,8 @@ target_link_libraries(michanisma PRIVATE
     jnigraphics)
 
 # Android 15+ can use 16 KB pages.
-target_link_options(michanisma PRIVATE "-Wl,-z,max-page-size=16384")
+target_link_options(michanisma PRIVATE
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,-z,common-page-size=16384")
 
 target_compile_options(michanisma PRIVATE -Wall -Wextra -Wno-unused-parameter)

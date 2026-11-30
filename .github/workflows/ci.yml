@@ -87,28 +87,58 @@ jobs:
             echo "MICH_KEY_ALIAS=$KEY_ALIAS"
             echo "MICH_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-      - name: Build and unit-test APKs
+      - name: Build APKs, AAB and mapping
         run: >-
           ./gradlew --no-daemon
           :app:testDebugUnitTest
           :app:assembleDebug
           :app:assembleRelease
-      - name: Verify release signature
+          :app:bundleRelease
+      - name: Verify release signatures
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify \
             app/build/outputs/apk/release/app-release.apk
-      - name: Package APKs
+          "$JAVA_HOME/bin/jarsigner" -verify \
+            app/build/outputs/bundle/release/app-release.aab
+      - name: Verify 16 KB bundle alignment
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" \
+            https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          "$JAVA_HOME/bin/java" -jar "$RUNNER_TEMP/bundletool.jar" dump config \
+            --bundle=app/build/outputs/bundle/release/app-release.aab \
+            | tee "$RUNNER_TEMP/bundle-config.json"
+          grep -q 'PAGE_ALIGNMENT_16K' "$RUNNER_TEMP/bundle-config.json"
+          "$JAVA_HOME/bin/java" -jar "$RUNNER_TEMP/bundletool.jar" build-apks \
+            --bundle=app/build/outputs/bundle/release/app-release.aab \
+            --output="$RUNNER_TEMP/michanisma.apks" --mode=universal \
+            --ks="$MICH_KEYSTORE" --ks-key-alias="$MICH_KEY_ALIAS" \
+            --ks-pass="pass:$MICH_KEYSTORE_PASSWORD" \
+            --key-pass="pass:$MICH_KEY_PASSWORD"
+          unzip -p "$RUNNER_TEMP/michanisma.apks" universal.apk \
+            > "$RUNNER_TEMP/universal.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 \
+            "$RUNNER_TEMP/universal.apk"
+          unzip -p "$RUNNER_TEMP/universal.apk" \
+            lib/arm64-v8a/libmichanisma.so > "$RUNNER_TEMP/libmichanisma.so"
+          readelf -lW "$RUNNER_TEMP/libmichanisma.so" \
+            | grep -q '0x4000'
+      - name: Package Android artifacts
         run: |
           mkdir -p dist/android
           cp app/build/outputs/apk/debug/app-debug.apk \
              "dist/android/michanisma-${GITHUB_REF_NAME#v}-debug.apk"
           cp app/build/outputs/apk/release/app-release.apk \
              "dist/android/michanisma-${GITHUB_REF_NAME#v}-release.apk"
+          cp app/build/outputs/bundle/release/app-release.aab \
+             "dist/android/michanisma-${GITHUB_REF_NAME#v}.aab"
+          cp app/build/outputs/mapping/release/mapping.txt \
+             "dist/android/michanisma-${GITHUB_REF_NAME#v}-mapping.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: android-apks
-          path: dist/android/*.apk
+          path: dist/android/*
           if-no-files-found: error
 
   vst3:
@@ -176,4 +206,6 @@ jobs:
           files: |
             artifacts/host-linux/*.tar.gz
             artifacts/android-apks/*.apk
+            artifacts/android-apks/*.aab
+            artifacts/android-apks/*-mapping.txt
             artifacts/vst3-linux/*.tar.gz

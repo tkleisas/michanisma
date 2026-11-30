@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Michanisma — 8-track groovebox</title>
+  <meta name="description" content="Michanisma is an eight-track digital groovebox for Android and VST3, built around a shared C++ engine and a 128×64 instrument display.">
+  <meta name="theme-color" content="#08080f">
+  <link rel="icon" href="assets/michanisma-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="assets/michanisma-icon.png" alt="">
+      MICHANISMA
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#machines">Machines</a>
+      <a href="#screens">Screens</a>
+      <a href="#download">Download</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/tkleisas/michanisma">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">8-track digital groovebox</p>
+      <h1>MICHANISMA</h1>
+      <p class="lede">Cold wavetable and FM sources, hard envelopes, a 24 dB filter and a lo-fi stage that is part of the sound. Six machines, a deep sequencer and the same 128×64 display on Android and VST3.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/tkleisas/michanisma/releases/latest">Download for Android</a>
+        <a class="button" href="#download">VST3 / standalone</a>
+        <a class="button" href="https://github.com/tkleisas/michanisma">Source</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="assets/store-overview.png" alt="Michanisma running on Android: eight tracks, a wave source, filter and amp pages, step pads and keyboard.">
+    </div>
+  </div>
+
+  <div class="feature-band">
+    <div class="wrap">
+      <img src="assets/playstore-feature.png" alt="Michanisma feature graphic: eight-track groovebox, six machines, one 128×64 screen.">
+    </div>
+  </div>
+
+  <section id="machines">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Six machines. One kit.</h2>
+        <p>Each track can be a different synthesis engine, with four-voice polyphony and its own filter, envelope, lo-fi stage and MIDI FX.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>BOREAS</h3><p>Wavetable and phase distortion, two-operator FM, noise and ring modulation.</p></article>
+        <article class="card"><h3>SAMPLER</h3><p>One-shot playback with start, end, loop, pitch, reverse and a live waveform.</p></article>
+        <article class="card"><h3>DRUM</h3><p>Kick, snare, hat, tom, clap and metal voices with tune, punch and noise.</p></article>
+        <article class="card"><h3>GRANULAR</h3><p>An animated eight-grain cloud with position, size, density, spray and spread.</p></article>
+        <article class="card"><h3>PHYSICAL</h3><p>Karplus-Strong strings with decay, brightness, exciter, material and pick position.</p></article>
+        <article class="card"><h3>FM4</h3><p>Four operators, six algorithms, per-operator ratios, levels and envelopes.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A real instrument display.</h2>
+        <p>The 128×64 renderer is shared by every frontend. Themes are semantic, not a post-process: white, bright red, phosphor green, or a fixed 16-colour palette.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/store-overview.png" alt="Michanisma SRC page"><figcaption>8-TRACK GROOVEBOX</figcaption></figure>
+        <figure class="shot"><img src="assets/store-step.png" alt="Step entry on the Michanisma pattern page"><figcaption>STEP ENTRY</figcaption></figure>
+        <figure class="shot"><img src="assets/store-midi.png" alt="Michanisma MIDI setup dialog"><figcaption>MIDI SETUP</figcaption></figure>
+        <figure class="shot"><img src="assets/store-themes.png" alt="Michanisma themes"><figcaption>WHITE / RED / GREEN / COLOR</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Built for performance.</h2>
+        <p>Patterns, p-locks, swing, MIDI FX, motion modulation and the whole project save together.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><h3>Sequencer</h3><p>16 patterns of 1–128 steps, probability, ratchets, velocity, chord steps, swing and per-step p-locks.</p></article>
+        <article class="card"><h3>Step entry</h3><p>Arm a step, play a note or held chord, and the selection moves on when you release the keys.</p></article>
+        <article class="card"><h3>MIDI FX</h3><p>Per-track arpeggiator, chord memory and pitch. Cable, virtual and Bluetooth LE MIDI ports are selectable.</p></article>
+        <article class="card"><h3>Space</h3><p>Ten reverbs, ten delays, per-track sends and a master limiter with a live curve.</p></article>
+        <article class="card"><h3>Motion</h3><p>Route accelerometer and gyroscope axes to cutoff, pitch, phase distortion, amplitude, pan or ratchet.</p></article>
+        <article class="card"><h3>Open</h3><p>GPL-3.0-only. Projects are JSON, samples are yours, and the source is on GitHub.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Download.</h2>
+        <p>Android APKs and the desktop VST3/standalone are published on GitHub Releases. The Play Store bundle is prepared in the same release.</p>
+      </div>
+      <div class="download">
+        <article class="card">
+          <h3>Android</h3>
+          <p>Signed APK for arm64 Android 10 or later. MIDI over USB, virtual ports or Bluetooth LE; no ads, accounts or tracking.</p>
+          <a class="button primary" href="https://github.com/tkleisas/michanisma/releases/latest">GitHub Releases</a>
+        </article>
+        <article class="card">
+          <h3>VST3 / standalone</h3>
+          <p>Linux x86_64 VST3 and standalone builds share the engine and the same 128×64 framebuffer. Build from source on other platforms.</p>
+          <a class="button" href="https://github.com/tkleisas/michanisma/releases/latest">Download VST3</a>
+        </article>
+      </div>
+      <div class="specs">
+        <div class="spec"><b>ENGINE</b><span>C++20, 32 voices</span></div>
+        <div class="spec"><b>DISPLAY</b><span>128×64, 4 semantic levels</span></div>
+        <div class="spec"><b>ANDROID</b><span>10+, arm64-v8a</span></div>
+        <div class="spec"><b>LICENSE</b><span>GPL-3.0-only</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>Michanisma 0.3.2</span>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="https://github.com/tkleisas/michanisma">Source and issues</a>
+    <a href="mailto:tasos.kleisas@gmail.com">tasos.kleisas@gmail.com</a>
+    <span>GPL-3.0-only. No ads, accounts or tracking.</span>
+  </div>
+</footer>
+</body>
+</html>

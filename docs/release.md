@@ -10,8 +10,9 @@ tags:
 - **Host** builds with CMake on Ubuntu 22.04 (glibc 2.35), runs the 27
   CTest checks, renders a smoke frame, and packages
   `michanisma-<version>-linux-x86_64.tar.gz`.
-- **Android** runs the JVM unit tests, builds debug and release APKs, checks
-  the release signature on tags, and packages both APKs.
+- **Android** runs the JVM unit tests, builds debug/release APKs and the
+  Play Store AAB with R8/resource shrinking, checks signatures on tags, and
+  verifies 16 KB bundle alignment with `bundletool` and `zipalign`.
 - **VST3** builds the JUCE plugin and standalone on Ubuntu 22.04, runs the
   headless processor check and packages the Linux VST3.
 - **Release** runs only for `v*` tags, waits for all jobs, and publishes the
@@ -42,6 +43,22 @@ export MICH_KEY_PASSWORD="$MICH_KEYSTORE_PASSWORD"
 Keep the keystore and password outside the repository. Losing the key means
 future APKs cannot update an existing installation without an uninstall.
 
+## Play Store
+
+`./gradlew :app:bundleRelease` produces the signed `.aab` and R8 mapping.
+Release builds use:
+
+- `android.enableR8.fullMode=true`
+- `isMinifyEnabled` + `isShrinkResources`
+- uncompressed native libraries (`useLegacyPackaging=false`)
+- `-Wl,-z,max-page-size=16384` and `common-page-size=16384`
+- `android:extractNativeLibs=false`
+- ABI split enabled for the bundle
+
+On tags CI runs `bundletool dump config`, checks for `PAGE_ALIGNMENT_16K`,
+builds a universal APK and runs `zipalign -c -P 16`. Store images and listing
+copy are in `playstore/`; the policy is `docs/privacy.html`.
+
 ## Versioning
 
 - `scripts/version.sh` is the only version resolver. It uses the exact
@@ -50,5 +67,5 @@ future APKs cannot update an existing installation without an uninstall.
 - CMake generates `mich/version.hpp` from it; the UI and VST3 use that.
 - Gradle uses the same script for `versionName` and derives `versionCode`
   as `major*10000 + minor*100 + patch`.
-- Each release is tagged `v<version>`, for example `v0.3.1`. CI checks out
+- Each release is tagged `v<version>`, for example `v0.3.2`. CI checks out
   full history/tags so the tag is visible to the build.

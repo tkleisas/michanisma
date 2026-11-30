@@ -173,6 +173,17 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Per-step probability/ratchet should gain direct p-lock/trig-condition
   integration later.
 
+## Done: Play Store bundle and storefront
+
+- `bundleRelease` produces a signed AAB; R8 full mode and resource shrinking
+  reduce the APK from ~21 MB to ~4.6 MB.
+- 16 KB page-size support with 16 KB ELF and zip alignment; CI verifies the
+  generated bundle with `bundletool` and `zipalign`.
+- R8 mapping published with releases.
+- GitHub Pages site, privacy policy, Play icon, feature graphic, eight
+  1920×1080 screenshots and listing/data-safety copy.
+- Store assets live in `playstore/`; regenerate with `playstore/generate.sh`.
+
 ## Done: tag-derived versioning
 
 - `scripts/version.sh` resolves the exact `v*` tag (then `git describe`,

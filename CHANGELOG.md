@@ -4,6 +4,18 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-11-30
+
+### Added
+
+- Google Play App Bundle (`.aab`) target with ABI/language/density splits.
+- R8 full mode, resource shrinking and a maintained ProGuard rules file.
+- 16 KB page-size support: 16 KB ELF segments, uncompressed native libraries
+  and 16 KB zip alignment; CI validates with `bundletool` and `zipalign`.
+- GitHub Pages site, privacy policy, Play Store icon, feature graphic,
+  screenshots and listing/data-safety copy in `playstore/`.
+- R8 mapping file published with releases.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed
@@ -86,6 +98,7 @@ First public release.
 - The Android app remains the reference frontend; the VST3 uses the same
   renderer and engine.
 
+[0.3.2]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.2
 [0.3.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.1
 [0.3.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.0
 [0.2.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.1
