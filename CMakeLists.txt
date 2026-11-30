@@ -106,6 +106,9 @@ if(MICH_BUILD_TOOLS)
     add_executable(mich_version_check tools/version_check.cpp)
     target_link_libraries(mich_version_check PRIVATE mich_core)
 
+    add_executable(mich_promo_project tools/promo_project.cpp)
+    target_link_libraries(mich_promo_project PRIVATE mich_core)
+
     set(MICH_TESTS
         mich_plock_check
         mich_drum_check

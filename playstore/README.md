@@ -16,6 +16,8 @@ Generated from the current app screenshots with `./playstore/generate.sh`.
 | `screenshots/phone/06-midi-fx.png` | Phone screenshot, 1920×1080 |
 | `screenshots/phone/07-triggers.png` | Phone screenshot, 1920×1080 |
 | `screenshots/phone/08-themes.png` | Phone screenshot, 1920×1080 |
+| `video/michanisma-promo.mp4` | 79-second 1080p promo, captured from the phone |
+| `video/michanisma-promo-poster.jpg` | Video poster frame |
 
 All screenshots are 16:9, 8-bit PNG, no transparency.
 

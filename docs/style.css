@@ -203,6 +203,15 @@ h2 {
 
 .card p { color: var(--dim); font-size: 15px; margin: 0; }
 
+.video-wrap {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 8px;
+  box-shadow: 10px 10px 0 rgba(87, 232, 255, .12);
+}
+
+.video-wrap video { display: block; width: 100%; height: auto; }
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -298,7 +307,16 @@ footer {
 @media (max-width: 620px) {
   .nav-links { display: none; }
   .hero { padding-top: 56px; }
-  .grid, .gallery { grid-template-columns: 1fr; }
+  .grid, .video-wrap {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 8px;
+  box-shadow: 10px 10px 0 rgba(87, 232, 255, .12);
+}
+
+.video-wrap video { display: block; width: 100%; height: auto; }
+
+.gallery { grid-template-columns: 1fr; }
   .section-head { display: block; }
   .section-head p { margin-top: 8px; }
   section { padding: 52px 0; }

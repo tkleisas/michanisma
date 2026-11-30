@@ -8,7 +8,7 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.3.2** ([changelog](CHANGELOG.md)) · [website](https://tkleisas.github.io/michanisma/) · [privacy](https://tkleisas.github.io/michanisma/privacy.html)
+Current release: **0.3.2** ([changelog](CHANGELOG.md)) · [website](https://tkleisas.github.io/michanisma/) · [79-second promo](https://tkleisas.github.io/michanisma/#video) · [privacy](https://tkleisas.github.io/michanisma/privacy.html)
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
@@ -251,7 +251,7 @@ third_party/   nlohmann/json, libogg, libvorbis
 tools/render/  headless audio renderer and UI frame dumper
 tools/fontgen/ glyph source → generated font header
 docs/          architecture, display spec, GitHub Pages site, privacy policy
-playstore/     Play Store icon, feature graphic, screenshots and listing copy
+playstore/     Play Store icon, feature graphic, screenshots, promo video
 ```
 
 ## Build
