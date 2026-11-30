@@ -69,6 +69,7 @@ make_shot docs/screenshot-themes.png 08-themes.png 'THREE THEMES' 'White, red, p
 mkdir -p docs/assets
 cp "$OUT/icon-512.png" docs/assets/michanisma-icon.png
 cp "$OUT/feature-graphic-1024x500.png" docs/assets/playstore-feature.png
+cp docs/screenshot-android.png docs/assets/hero-android.png
 cp "$OUT/screenshots/phone/01-overview.png" docs/assets/store-overview.png
 cp "$OUT/screenshots/phone/02-step-entry.png" docs/assets/store-step.png
 cp "$OUT/screenshots/phone/04-midi-setup.png" docs/assets/store-midi.png
