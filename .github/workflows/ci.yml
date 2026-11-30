@@ -107,10 +107,54 @@ jobs:
           path: dist/android/*.apk
           if-no-files-found: error
 
+  vst3:
+    name: Linux VST3 and standalone
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install JUCE dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config libasound2-dev libfreetype6-dev libx11-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev \
+            libxrender-dev libgl1-mesa-dev
+      - name: Configure
+        run: >-
+          cmake -S . -B build-vst3
+          -DMICH_BUILD_VST3=ON
+          -DMICH_BUILD_TOOLS=OFF
+          -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: >-
+          cmake --build build-vst3 --parallel 2
+          --target Michanisma_VST3 Michanisma_Standalone
+          MichanismaPluginCheck
+      - name: Test
+        run: ctest --test-dir build-vst3 --output-on-failure
+      - name: Package VST3
+        run: |
+          mkdir -p dist/vst3
+          cp -r build-vst3/plugin/Michanisma_artefacts/Release/VST3/Michanisma.vst3 \
+             dist/vst3/
+          cp build-vst3/plugin/Michanisma_artefacts/Release/Standalone/Michanisma \
+             dist/vst3/Michanisma-standalone
+          cp README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md dist/vst3/
+          cp third_party/JUCE/LICENSE.md dist/vst3/JUCE-LICENSE.md
+          tar -C dist -czf \
+             "michanisma-${GITHUB_REF_NAME#v}-linux-vst3.tar.gz" vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vst3-linux
+          path: michanisma-*-linux-vst3.tar.gz
+          if-no-files-found: error
+
   release:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [ host, android ]
+    needs: [ host, android, vst3 ]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -127,3 +171,4 @@ jobs:
           files: |
             artifacts/host-linux/*.tar.gz
             artifacts/android-apks/*.apk
+            artifacts/vst3-linux/*.tar.gz

@@ -659,6 +659,15 @@ void Engine::setMachine(int track, Machine m) {
 }
 
 void Engine::setParam(int track, int param, float normalized) {
+    setParamInternal(track, param, normalized, true);
+}
+
+void Engine::setParamBase(int track, int param, float normalized) {
+    setParamInternal(track, param, normalized, false);
+}
+
+void Engine::setParamInternal(int track, int param, float normalized,
+                              bool lockable) {
     if (track < 0 || track >= kTracks) return;
     param = std::clamp(param, 0, kParamCount - 1);
     normalized = clamp01(normalized);
@@ -714,7 +723,7 @@ void Engine::setParam(int track, int param, float normalized) {
     }
     if (param >= 66 && param < kMfxBase) return;
     if (param >= kMfxBase + 6) return;
-    if (param < kLockParams) {
+    if (lockable && param < kLockParams) {
         const int step = paramEditStep();
         if (step >= 0) {
             m_lockValue[track][step][param].store(
@@ -1510,6 +1519,20 @@ void Engine::setTempo(float bpm) {
 }
 
 float Engine::tempo() const { return m_tempo.load(std::memory_order_relaxed); }
+
+void Engine::syncToHostPosition(double ppqPosition) {
+    const int len = std::clamp(
+        m_patternLength.load(std::memory_order_relaxed), 1, kSteps);
+    const double steps = ppqPosition * 4.0;
+    int step = int(std::floor(std::fmod(steps, double(len))));
+    if (step < 0) step += len;
+    // render() advances into the synced step at the first sample.
+    m_step = (step + len - 1) % len;
+    m_samplesToStep = 0;
+    m_playhead.store(step, std::memory_order_relaxed);
+    m_restart.store(false, std::memory_order_relaxed);
+    m_allNotesOff.store(true, std::memory_order_relaxed);
+}
 
 void Engine::setMasterVolume(float volume) {
     m_global[kMstrBase - kGlobalBase + 2].store(

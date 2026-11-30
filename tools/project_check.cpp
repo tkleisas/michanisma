@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <memory>
 #include <vector>
 
 int main() {
@@ -118,6 +119,37 @@ int main() {
         }
     }
 
-    std::printf("OK: project round-trip (machines, pattern 3, length 48, step 6, probability/ratchet, theme, MIDI routing, mod matrix, song slot 4)\n");
+    {
+        auto e = std::make_unique<mich::Engine>();
+        e->prepare(48000.0);
+        e->setMachine(2, mich::Machine::Drum);
+        e->setPatternLength(32);
+        e->toggleStep(2, 9);
+        e->setParamBase(2, mich::pid::Cut, 0.123f);
+        e->setParamBase(2, mich::kMstrBase + 2, 0.456f);
+        std::string blob;
+        if (!e->saveState(blob) || blob.empty()) {
+            std::fprintf(stderr, "state serialization failed\n");
+            return 1;
+        }
+        auto f = std::make_unique<mich::Engine>();
+        f->prepare(48000.0);
+        std::string error;
+        if (!f->loadState(blob, error)) {
+            std::fprintf(stderr, "state load failed: %s\n", error.c_str());
+            return 1;
+        }
+        std::vector<float> buf(128 * 2);
+        f->render(buf.data(), 128, 2);
+        if (f->machine(2) != mich::Machine::Drum ||
+            f->patternLength() != 32 || !f->stepActive(2, 9) ||
+            std::fabs(f->param(2, mich::pid::Cut) - 0.123f) > 0.002f ||
+            std::fabs(f->param(0, mich::kMstrBase + 2) - 0.456f) > 0.002f) {
+            std::fprintf(stderr, "state blob round-trip failed\n");
+            return 1;
+        }
+    }
+
+    std::printf("OK: project round-trip (machines, pattern 3, length 48, step 6, probability/ratchet, theme, MIDI routing, mod matrix, song slot 4, state blob)\n");
     return 0;
 }

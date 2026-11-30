@@ -173,6 +173,20 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Per-step probability/ratchet should gain direct p-lock/trig-condition
   integration later.
 
+## Done: VST3 and standalone
+
+- JUCE VST3 and standalone wrapper in `plugin/`, built with
+  `-DMICH_BUILD_VST3=ON`.
+- Four focus knobs aligned to the focus row; display clicks handle pages,
+  banks, cells, machine selection, patterns and songs.
+- Shared 128x64 framebuffer and the same panel vocabulary as Android.
+- Host BPM, play/stop and PPQ seek sync; MIDI note input; `FREE PLAY` for
+  standalone hosts that report a stopped playhead.
+- State/preset blob wraps the complete engine project and UI position.
+- 450 host parameters: 8x54 sound/machine parameters and 18 globals.
+- `mich_plugin_check` covers audio, MIDI, PPQ sync and state; pluginval
+  passes audio, automation, state and editor tests.
+
 ## Later
 
 - Per-port MIDI routing (separate input and output selections).
@@ -183,7 +197,6 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Tune the algorithms by ear on the device: plate brightness, cathedral
   predelay, cloud density, BBD noise floor, tape head bump.
 - Global effect presets and a quick A/B compare.
-- VST3 wrapper, including four focus knobs aligned to the grid.
 - Delay/reverb tempo sync for more than SYNC (optional).
 - Freeze/hold on the reverb and delay.
 
@@ -247,6 +260,5 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 
 ## Platform
 
-- VST3 wrapper, host transport sync, shared project format.
 - Multiple named projects and a project browser.
 - Automation and scenes / crossfader.

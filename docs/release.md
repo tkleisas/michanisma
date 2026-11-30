@@ -7,13 +7,15 @@ Michanisma uses GitHub Actions for CI and tagged releases.
 `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and `v*`
 tags:
 
-- **Host** builds with CMake on Ubuntu 22.04 (glibc 2.35), runs the 23
+- **Host** builds with CMake on Ubuntu 22.04 (glibc 2.35), runs the 25
   CTest checks, renders a smoke frame, and packages
   `michanisma-<version>-linux-x86_64.tar.gz`.
 - **Android** runs the JVM unit tests, builds debug and release APKs, checks
   the release signature on tags, and packages both APKs.
-- **Release** runs only for `v*` tags, waits for both jobs, and publishes the
-  three files with generated release notes.
+- **VST3** builds the JUCE plugin and standalone on Ubuntu 22.04, runs the
+  headless processor check and packages the Linux VST3.
+- **Release** runs only for `v*` tags, waits for all jobs, and publishes the
+  artifacts with generated release notes.
 
 ## Signing
 
@@ -42,6 +44,6 @@ future APKs cannot update an existing installation without an uninstall.
 
 ## Versioning
 
-- `VERSION` and `app/build.gradle.kts` carry the public version (`0.1.0`).
+- `VERSION` and `app/build.gradle.kts` carry the public version (`0.2.0`).
 - `versionCode` increments for every published Android build.
-- Each release is tagged `v<version>`, for example `v0.1.0`.
+- Each release is tagged `v<version>`, for example `v0.2.0`.

@@ -53,3 +53,5 @@ target_include_directories(mich_core PUBLIC include)
 target_include_directories(mich_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third_party)
 target_compile_features(mich_core PUBLIC cxx_std_20)
 target_link_libraries(mich_core PUBLIC mich_vorbis)
+set_target_properties(mich_core mich_vorbis mich_ogg PROPERTIES
+    POSITION_INDEPENDENT_CODE ON)

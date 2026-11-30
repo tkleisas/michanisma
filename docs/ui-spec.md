@@ -132,7 +132,7 @@ list remains as a secondary view for dense editing, p-locks and utility.
 - **Android focus encoders:** drag any cell vertically to edit it; hold a
   cell to reset it. The four focus cells are the primary four-at-once
   controls; the main jog remains the precision/fine control. The FINE
-  button applies to both. The VST3 editor will add four physical-style
+  button applies to both. The VST3 editor adds four physical-style
   knobs aligned to the focus row.
 - **LIST:** the header `LIST` toggle (or the panel `VIEW` button) switches
   to the six-row list. The list keeps the old `NAME | bar | VALUE` layout

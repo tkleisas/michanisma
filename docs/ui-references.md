@@ -31,8 +31,8 @@ Michanisma display.
   of generic widgets: ADSR, filter response, LFO shape, scope, sample
   waveform, drum body/pitch, FX, sends, reverb decay, delay taps, limiter.
 - **Four focus cells** directly under the graph, mapped to four direct
-  encoders. On Android they are draggable touch encoders; the VST3 will
-  use four physical-style knobs. The main jog remains the precision/fine
+  encoders. On Android they are draggable touch encoders; the VST3
+  uses four physical-style knobs. The main jog remains the precision/fine
   control and can reach every cell.
 - **Four secondary cells** with 12×12 mini knobs/icons and compact values;
   empty slots are dashed boxes.

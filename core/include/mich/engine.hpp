@@ -148,6 +148,8 @@ public:
 
     // ---- parameters ----
     void setParam(int track, int param, float normalized);
+    // Host automation writes the base value without creating p-locks.
+    void setParamBase(int track, int param, float normalized);
     float param(int track, int param) const;
     int uiValue(int track, int param) const;
     const char* uiText(int track, int param, char* buf, int n) const;
@@ -220,6 +222,8 @@ public:
     bool playing() const;
     void setTempo(float bpm);
     float tempo() const;
+    // Audio-thread only: align the next step with a host PPQ position.
+    void syncToHostPosition(double ppqPosition);
 
     // Master output level (MST LEVEL, 0..1).
     void setMasterVolume(float volume);
@@ -263,6 +267,9 @@ public:
     const std::string& projectName() const;
     bool saveProject(const std::string& path, std::string& error);
     bool loadProject(const std::string& path, std::string& error);
+    // Versioned project blob, used by the VST3 host state.
+    bool saveState(std::string& out);
+    bool loadState(const std::string& data, std::string& error);
     void newProject();
 
     // ---- project library ----
@@ -441,6 +448,8 @@ private:
     void handleEvent(const NoteEvent& e);
     float pval(int track, int param) const;
 
+    void setParamInternal(int track, int param, float normalized,
+                          bool lockable);
     void jogParam(int track, int param, int detents, bool fine, float speed);
     void capturePattern(int index);
     void loadPatternLive(int index);

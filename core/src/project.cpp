@@ -28,6 +28,27 @@ std::string baseName(const std::string& path) {
 }  // namespace
 
 bool Engine::saveProject(const std::string& path, std::string& error) {
+    std::string data;
+    if (!saveState(data)) {
+        error = "cannot serialize project";
+        return false;
+    }
+
+    std::ofstream f(path, std::ios::binary);
+    if (!f) {
+        error = "cannot write project";
+        return false;
+    }
+    f.write(data.data(), std::streamsize(data.size()));
+    if (!f.good()) {
+        error = "project write failed";
+        return false;
+    }
+    rememberProject(path);
+    return true;
+}
+
+bool Engine::saveState(std::string& out) {
     capturePattern(m_currentPattern.load(std::memory_order_relaxed));
 
     json j;
@@ -153,17 +174,8 @@ bool Engine::saveProject(const std::string& path, std::string& error) {
     song["slots"] = slots;
     j["song"] = song;
 
-    std::ofstream f(path, std::ios::binary);
-    if (!f) {
-        error = "cannot write project";
-        return false;
-    }
-    f << j.dump(1) << '\n';
-    if (!f.good()) {
-        error = "project write failed";
-        return false;
-    }
-    rememberProject(path);
+    out = j.dump(1);
+    out.push_back('\n');
     return true;
 }
 
@@ -173,10 +185,17 @@ bool Engine::loadProject(const std::string& path, std::string& error) {
         error = "cannot open project";
         return false;
     }
+    std::string data((std::istreambuf_iterator<char>(f)),
+                     std::istreambuf_iterator<char>());
+    if (!loadState(data, error)) return false;
+    rememberProject(path);
+    return true;
+}
 
+bool Engine::loadState(const std::string& data, std::string& error) {
     json j;
     try {
-        f >> j;
+        j = json::parse(data);
     } catch (const std::exception& e) {
         error = e.what();
         return false;
@@ -400,7 +419,6 @@ bool Engine::loadProject(const std::string& path, std::string& error) {
     setPage(0);
     m_row.store(0, std::memory_order_relaxed);
     m_lockStep.store(-1, std::memory_order_relaxed);
-    rememberProject(path);
     return true;
 }
 

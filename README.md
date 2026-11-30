@@ -8,7 +8,7 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.1.0** ([changelog](CHANGELOG.md)).
+Current release: **0.2.0** ([changelog](CHANGELOG.md)).
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
@@ -35,6 +35,8 @@ Current release: **0.1.0** ([changelog](CHANGELOG.md)).
 ![UI settings: MIDI input routing and popup size](docs/screenshot-ui.png)
 
 ![MIDI setup: cable, virtual and Bluetooth LE ports, each selectable](docs/screenshot-midi.png)
+
+![VST3/standalone editor: shared LCD, four focus knobs and step row](docs/screenshot-vst3.png)
 
 ![Project browser with the current project highlighted](docs/screenshot-projects.png)
 
@@ -79,7 +81,7 @@ Slice 1 is running on a physical Android 15 device:
   direct controls and are draggable on Android (hold to reset); the main
   jog remains the precision/fine control. The header `LIST` toggle (and the panel `VIEW`
   button) switches to the six-row list for dense editing and p-locks.
-  The VST3 editor will add four knobs aligned to the focus row.
+  The VST3 editor provides four knobs on the same focus mapping.
 - **Patterns**: 16 patterns, each 1–128 steps with its own length. The 16
   step pads are a paged window; the step row's chevrons page through up to
   eight pages. The PTN page edits the length with the jog.
@@ -131,6 +133,14 @@ Slice 1 is running on a physical Android 15 device:
 - **Swing**: the TRG page's secondary row carries `SWG` (50–75%). It is
   pattern-level and lengthens even 16ths / shortens odd 16ths; the
   sequencer, ratchets, gates and step arp all follow the swung length.
+- **VST3 / standalone**: the JUCE wrapper hosts the same engine and draws the
+  same 128x64 framebuffer in a 920x680 editor. Four physical-style focus
+  knobs mirror the focus row on every parameter page; the display handles
+  page, bank, cell, machine, step and pattern selection, and SHIFT+step
+  latches a p-lock. Host transport, tempo, PPQ seeks, MIDI input and host
+  automation drive the engine. All 8x54 sound/machine parameters and 18
+  globals are exposed to the host; the complete project is stored in the
+  VST3 state blob. Build with `-DMICH_BUILD_VST3=ON`.
 - **UI settings**: bank D's `UI` page sets MIDI input routing and the value
   popup size (`FULL`, `SMALL`, `OFF`). SMALL puts a one-line readout in the
   header; OFF leaves the whole parameter body visible. Popup mode saves
@@ -221,11 +231,10 @@ Slice 1 is running on a physical Android 15 device:
 - Oboe: exclusive low-latency AAudio, one-burst buffer, zero xruns over the
   test run. Latency is bounded by the device HAL (see below).
 
-Not yet: the VST3 wrapper and its four focus knobs, effect p-locks,
-animated machine/function icons, MIDI CC learn and MPE. Insert FX
-parameters are base-level (not p-locked) for now. REC writes per-step
-p-locks for the 54 sound/machine parameters; insert FX and sends are still
-base-level.
+Not yet: effect p-locks, animated machine/function icons, MIDI CC learn
+and MPE. Insert FX parameters are base-level (not p-locked) for now. REC
+writes per-step p-locks for the 54 sound/machine parameters; insert FX and
+sends are still base-level.
 
 ## Layout
 
@@ -298,9 +307,44 @@ swung step lengths; `mich_midi_fx_check` covers pitch, chord, step/live arp
 and project settings; `mich_theme_check` covers the 16-role
 palettes; `mich_ui_layout_check` renders every page/machine/view/theme
 including the UI settings page and checks MCH/SET/UI hitboxes.
+`mich_host_sync_check` covers PPQ alignment and base-value automation;
+`mich_step_page_check` covers 64/128-step paging; `mich_plugin_check`
+exercises the VST3 processor.
 
 Writes `/tmp/mich.wav`, one PPM per parameter page, a LIST-view frame and
 the value-popup frame. No audio device or DAW required.
+
+### VST3 and standalone
+
+The JUCE wrapper is optional so host tests stay lightweight. Initialise the
+JUCE submodule, then configure with the plugin enabled:
+
+```sh
+git submodule update --init
+cmake -S . -B build-vst3 -DMICH_BUILD_VST3=ON -DMICH_BUILD_TOOLS=OFF
+cmake --build build-vst3 --target Michanisma_VST3 Michanisma_Standalone -j
+```
+
+On Linux install the usual JUCE GUI/audio dependencies first:
+
+```sh
+sudo apt-get install pkg-config libasound2-dev libfreetype6-dev libx11-dev libxext-dev \
+  libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev \
+  libxrender-dev libgl1-mesa-dev
+```
+
+Artifacts:
+
+- `build-vst3/plugin/Michanisma_artefacts/Release/VST3/Michanisma.vst3`
+- `build-vst3/plugin/Michanisma_artefacts/Release/Standalone/Michanisma`
+
+The editor uses the same 128x64 framebuffer as Android. The four knobs
+follow the current focus row; click the display for pages, banks, cells,
+machines, steps and patterns. Mouse wheel or vertical display drag edits
+the hovered cell, and SHIFT+step latches a p-lock. Host transport, tempo,
+PPQ seeks and MIDI input drive the engine. The VST3 state blob contains the
+whole project, including patterns, p-locks, swing, MIDI FX, theme and UI
+position.
 
 ### Android
 
@@ -331,13 +375,14 @@ tests and builds debug/release APKs. Pushing a `v*` tag publishes a GitHub
 release with:
 
 - `michanisma-<version>-linux-x86_64.tar.gz` (renderer and UI audit tools)
+- `michanisma-<version>-linux-vst3.tar.gz` (VST3, standalone and docs)
 - `michanisma-<version>-debug.apk`
 - `michanisma-<version>-release.apk`
 
 Tagged release APKs use a dedicated release key stored in repository
 secrets; local builds without those variables fall back to the debug key.
 See [`docs/release.md`](docs/release.md) for signing and local reproduction.
-Version `0.1.0` is tagged `v0.1.0`.
+Version `0.2.0` is tagged `v0.2.0`.
 
 ## Latency
 

@@ -4,6 +4,21 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-30
+
+### Added
+
+- JUCE VST3 and standalone wrapper with the shared engine and 128x64
+  framebuffer.
+- Four focus-row knobs, panel track/step controls, host transport and PPQ
+  sync, MIDI note input, and host state/preset storage.
+- Host automation for all 8x54 sound/machine parameters and 18 globals.
+
+### Notes
+
+- The VST3 is built on Linux for x86_64 and packaged with the standalone
+  and docs. Other platforms can build from source with `-DMICH_BUILD_VST3=ON`.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
@@ -30,6 +45,8 @@ First public release.
 
 - Release APKs on the GitHub release page are signed with the Android debug
   key so they are installable. Use a private keystore for store builds.
-- The VST3 wrapper is planned for a later release.
+- The Android app remains the reference frontend; the VST3 uses the same
+  renderer and engine.
 
+[0.2.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.1.0

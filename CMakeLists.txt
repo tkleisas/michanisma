@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
-project(Michanisma LANGUAGES C CXX)
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/VERSION MICH_VERSION)
+string(STRIP "${MICH_VERSION}" MICH_VERSION)
+project(Michanisma VERSION ${MICH_VERSION} LANGUAGES C CXX)
 
 include(CTest)
 
@@ -10,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(core)
 
 option(MICH_BUILD_TOOLS "Build headless render/test tools" ON)
+option(MICH_BUILD_VST3 "Build the JUCE VST3 and standalone plugin" OFF)
 
 if(MICH_BUILD_TOOLS)
     add_executable(mich_render tools/render/main.cpp)
@@ -90,6 +93,12 @@ if(MICH_BUILD_TOOLS)
     add_executable(mich_ui_layout_check tools/ui_layout_check.cpp)
     target_link_libraries(mich_ui_layout_check PRIVATE mich_core)
 
+    add_executable(mich_host_sync_check tools/host_sync_check.cpp)
+    target_link_libraries(mich_host_sync_check PRIVATE mich_core)
+
+    add_executable(mich_step_page_check tools/step_page_check.cpp)
+    target_link_libraries(mich_step_page_check PRIVATE mich_core)
+
     set(MICH_TESTS
         mich_plock_check
         mich_drum_check
@@ -113,8 +122,26 @@ if(MICH_BUILD_TOOLS)
         mich_grid_check
         mich_machine_check
         mich_theme_check
-        mich_ui_layout_check)
+        mich_ui_layout_check
+        mich_host_sync_check
+        mich_step_page_check)
     foreach(test ${MICH_TESTS})
         add_test(NAME ${test} COMMAND ${test})
     endforeach()
+endif()
+
+if(MICH_BUILD_VST3)
+    set(JUCE_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(JUCE_BUILD_EXTRAS OFF CACHE BOOL "" FORCE)
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/JUCE/CMakeLists.txt)
+        add_subdirectory(third_party/JUCE)
+    else()
+        include(FetchContent)
+        FetchContent_Declare(JUCE
+            GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+            GIT_TAG 7.0.12
+            GIT_SHALLOW TRUE)
+        FetchContent_MakeAvailable(JUCE)
+    endif()
+    add_subdirectory(plugin)
 endif()

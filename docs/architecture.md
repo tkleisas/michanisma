@@ -10,7 +10,7 @@ core/            pure C++20. The product.
 app/             Android: Compose shell, JNI, Oboe
 tools/render/    headless audio + golden-frame harness
 tools/fontgen/   glyph source → generated C++ header
-plugin/          JUCE VST3 (next)
+plugin/          JUCE VST3 + standalone
 ```
 
 Both frontends own only three things: an audio device, an input surface,
@@ -127,6 +127,16 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   in `SharedPreferences`; saved BLE devices are reconnected by an
   address-filtered scan on resume. `MidiSelection` holds the pure key,
   name and persistence rules and is covered by JVM tests.
+- **VST3/standalone**: `plugin/` is a JUCE wrapper with no musical logic.
+  The processor owns one `Engine`, exposes 450 host parameters (8x54
+  track sound/machine parameters plus 18 globals) through custom
+  `AudioProcessorParameter` objects, and renders interleaved stereo into
+  the host buffer. The editor blits the same 128x64 `Canvas`; four
+  physical-style knobs map to `focusParam(0..3)` on grid pages and to the
+  first four list rows otherwise. Host transport supplies BPM, play state
+  and PPQ; `syncToHostPosition` aligns the sequencer at a seek or start.
+  The host `MemoryBlock` wraps `saveState` plus UI track/page/view fields.
+  A headless `mich_plugin_check` exercises audio, MIDI, host sync and state.
 - **Project**: JSON (nlohmann, version 10) stores name, machine assignments,
   144 per-track parameter slots (sound, machine extras, insert FX and
   sends), 18 global effect parameters, 16 patterns (length, step words, notes,
@@ -177,7 +187,7 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   focus row. A per-engine `gridView` bool switches to the six-row list.
   The grid is UI state, not project state. The Android focus cells are
   dragged vertically through `nativeJogCell`; the main jog selects any
-  cell. The VST3 will add four knobs on the same mapping.
+  cell. The VST3 provides four knobs on the same mapping.
 - **P-locks**: `paramEditStep` returns the latched lock step, or the
   playhead while REC/playing. `setParam`/`jogParam` write the 54 lockable
   sound/machine parameters there. `paramDisplayStep` makes the UI read the
@@ -223,6 +233,12 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   arps, MFX grid mapping and project settings.
 - `tools/plock_check.cpp` checks audio p-lock application plus REC lock
   capture and playhead-following UI text.
+- `tools/host_sync_check.cpp` checks PPQ step alignment and base-value
+  automation without p-lock capture.
+- `tools/step_page_check.cpp` checks 64- and 128-step pages and state
+  round-trips above step 32.
+- `plugin/tests/plugin_check.cpp` runs the VST3 processor headlessly:
+  parameters, audio, MIDI, host PPQ sync and state restore.
 - `app/src/test/.../MidiSelectionTest.kt` checks MIDI port keys, BLE
   selection persistence and display-name fallbacks.
 - `tools/theme_check.cpp` checks 16 unique COLOR entries, mono collapse,
@@ -445,8 +461,8 @@ the same `Machine` seam later without changing the frontends.
    delays, MIX/MST pages, third footer bank and master limiter.
 1j. **Visual parameter grid (done)** — 2×4 cells, wide graphs, four focus
    cells, draggable Android encoders, LIST toggle.
-2. **VST3** — JUCE wrapper, host transport sync, same framebuffer in the
-   editor, shared preset blob.
+2. **VST3 (done)** — JUCE wrapper, host transport/PPQ sync, four focus
+   knobs, same framebuffer in the editor, shared state blob.
 3. **Sequencer depth** — conditional trigs, micro-timing, per-track
    length, pattern chaining, swing.
 4. **Machines** — six machine types, granular, Karplus-Strong, four-op FM,
@@ -454,4 +470,5 @@ the same `Machine` seam later without changing the frontends.
 5. **MIDI** — USB + BLE MIDI input, CC learn, clock in/out, MPE later.
 6. **Performance** — crossfader/scenes, effect p-locks, background playback
    service and audio focus.
-7. **Project format** — one versioned blob shared by Android and VST3.
+7. **Project format (done)** — `saveState`/`loadState` provide one JSON
+   blob shared by the Android project files and the VST3 host state.
