@@ -4,6 +4,16 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-11-30
+
+### Fixed
+
+- Android step pads now capture the absolute step for the current page, so
+  toggling steps on pages above 32 (for example step 45) no longer acts on a
+  stale page-zero step.
+- Long-pressing a step now latches the displayed absolute step instead of
+  the raw 0–15 pad index, so later-page p-locks show the correct `LCKxx`.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
@@ -48,5 +58,6 @@ First public release.
 - The Android app remains the reference frontend; the VST3 uses the same
   renderer and engine.
 
+[0.2.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.1
 [0.2.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.1.0

@@ -44,6 +44,6 @@ future APKs cannot update an existing installation without an uninstall.
 
 ## Versioning
 
-- `VERSION` and `app/build.gradle.kts` carry the public version (`0.2.0`).
+- `VERSION` and `app/build.gradle.kts` carry the public version (`0.2.1`).
 - `versionCode` increments for every published Android build.
-- Each release is tagged `v<version>`, for example `v0.2.0`.
+- Each release is tagged `v<version>`, for example `v0.2.1`.

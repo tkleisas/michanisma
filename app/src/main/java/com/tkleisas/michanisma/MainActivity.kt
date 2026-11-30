@@ -1180,13 +1180,15 @@ private fun StepRow(
                         else if (selected) Accent
                         else Line,
                     )
-                    .pointerInput(i) {
+                    // The page is part of the key so a tap after paging
+                    // cannot reuse the previous page's absolute step.
+                    .pointerInput(i, absolute) {
                         detectTapGestures(
                             onLongPress = {
                                 view.performHapticFeedback(
                                     HapticFeedbackConstants.LONG_PRESS
                                 )
-                                toggleLock(i)
+                                toggleLock(absolute)
                             },
                             onTap = { toggle(absolute) },
                         )
