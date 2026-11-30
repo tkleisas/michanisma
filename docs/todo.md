@@ -173,6 +173,15 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Per-step probability/ratchet should gain direct p-lock/trig-condition
   integration later.
 
+## Done: step entry workflow
+
+- REC + stopped: tap a step to arm it, play notes or held chords, and the
+  selection advances on the final note-off.
+- The header shows `S<step>`; a new note group replaces old chord data.
+- REC off remains the step toggle mode; REC + play records at the playhead.
+- `mich_step_record_check` covers selection, chords, overwrite and live
+  recording.
+
 ## Done: VST3 and standalone
 
 - JUCE VST3 and standalone wrapper in `plugin/`, built with

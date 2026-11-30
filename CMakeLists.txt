@@ -99,6 +99,9 @@ if(MICH_BUILD_TOOLS)
     add_executable(mich_step_page_check tools/step_page_check.cpp)
     target_link_libraries(mich_step_page_check PRIVATE mich_core)
 
+    add_executable(mich_step_record_check tools/step_record_check.cpp)
+    target_link_libraries(mich_step_record_check PRIVATE mich_core)
+
     set(MICH_TESTS
         mich_plock_check
         mich_drum_check
@@ -124,7 +127,8 @@ if(MICH_BUILD_TOOLS)
         mich_theme_check
         mich_ui_layout_check
         mich_host_sync_check
-        mich_step_page_check)
+        mich_step_page_check
+        mich_step_record_check)
     foreach(test ${MICH_TESTS})
         add_test(NAME ${test} COMMAND ${test})
     endforeach()

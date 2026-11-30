@@ -237,6 +237,8 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   automation without p-lock capture.
 - `tools/step_page_check.cpp` checks 64- and 128-step pages and state
   round-trips above step 32.
+- `tools/step_record_check.cpp` checks step selection, chord grouping,
+  overwrite and live-record behavior.
 - `plugin/tests/plugin_check.cpp` runs the VST3 processor headlessly:
   parameters, audio, MIDI, host PPQ sync and state restore.
 - `app/src/test/.../MidiSelectionTest.kt` checks MIDI port keys, BLE
@@ -392,8 +394,14 @@ already sit above the base.
 - UI → audio is a 256-entry SPSC note queue. `noteOn`/`noteOff` enqueue;
   the audio thread drains at the top of `render`.
 - A step stores an optional note and velocity (0 = use the track's base
-  note). REC writes to the current playhead step from the UI thread and
-  turns the step mask bit on.
+  note). With REC on and stopped, `noteOn` writes to `selectedStep` and
+  increments a held-note counter; the last `noteOff` advances the selection
+  by one step (wrapping at the pattern length). With REC on and playing,
+  `noteOn` writes to the playhead instead. REC+step selects the entry step
+  without toggling; REC off keeps the normal toggle behavior.
+- The first note of a step-entry group replaces the old chord; subsequent
+  notes in the same held group append, which is how chords are grouped.
+  `m_recordHeld` is cleared when REC or transport changes.
 - A held live note sets a per-track hold; the sequencer skips that track
   while the key is down, so playing over a pattern does not fight it.
 - MIDI and motion meet here too: MIDI input calls `noteOn`/`noteOff` from

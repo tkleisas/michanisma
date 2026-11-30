@@ -511,6 +511,7 @@ private:
     std::atomic<int> m_themeScope{0};
     std::atomic<int> m_lastNote[kTracks];
     std::atomic<bool> m_recording{false};
+    std::atomic<int> m_recordHeld{0};
     std::atomic<int> m_lockStep{-1};
     std::atomic<uint32_t> m_lockMask[kTracks][kSteps];
     std::atomic<float> m_lockValue[kTracks][kSteps][kLockParams];

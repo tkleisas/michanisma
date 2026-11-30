@@ -121,6 +121,26 @@ int main() {
         restored->engine().gridView())
         return fail("host state did not restore UI position");
 
-    std::printf("OK: VST3 processor audio, MIDI, host sync and state\n");
+    auto stepRec = std::make_unique<MichanismaAudioProcessor>();
+    stepRec->setRateAndBufferSizeDetails(48000.0, 512);
+    stepRec->prepareToPlay(48000.0, 512);
+    stepRec->engine().setPatternLength(4);
+    stepRec->engine().setRecording(true);
+    stepRec->engine().setSelectedStep(1);
+    juce::MidiBuffer stepMidi;
+    stepMidi.addEvent(juce::MidiMessage::noteOn(1, 60, (juce::uint8)99), 0);
+    buffer.clear();
+    stepRec->processBlock(buffer, stepMidi);
+    if (stepRec->engine().stepNote(0, 1) != 60 ||
+        !stepRec->engine().stepActive(0, 1))
+        return fail("VST3 step note was not recorded");
+    stepMidi.clear();
+    stepMidi.addEvent(juce::MidiMessage::noteOff(1, 60), 0);
+    buffer.clear();
+    stepRec->processBlock(buffer, stepMidi);
+    if (stepRec->engine().selectedStep() != 2)
+        return fail("VST3 step recording did not advance");
+
+    std::printf("OK: VST3 processor audio, MIDI, step record, host sync and state\n");
     return 0;
 }

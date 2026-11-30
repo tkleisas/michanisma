@@ -1022,17 +1022,44 @@ void Engine::noteOn(int track, int note, int velocity) {
     m_lastNote[track].store(note, std::memory_order_relaxed);
 
     if (m_recording.load(std::memory_order_relaxed)) {
-        const int step = m_playhead.load(std::memory_order_relaxed);
-        if (step >= 0) addStepNote(track, step, note, velocity);
+        const bool live = m_playing.load(std::memory_order_relaxed);
+        const int step = live ? m_playhead.load(std::memory_order_relaxed)
+                              : selectedStep();
+        if (step >= 0) {
+            if (live) {
+                addStepNote(track, step, note, velocity);
+            } else if (m_recordHeld.fetch_add(
+                           1, std::memory_order_relaxed) == 0) {
+                // First note of a step-entry group replaces the old chord.
+                setStepNote(track, step, note, velocity);
+            } else {
+                addStepNote(track, step, note, velocity);
+            }
+        }
     }
 }
 
 void Engine::noteOff(int track, int note) {
     if (track < 0 || track >= kTracks) return;
     pushEvent({0, uint8_t(track), uint8_t(std::clamp(note, 0, 127)), 0});
+
+    if (!m_recording.load(std::memory_order_relaxed) ||
+        m_playing.load(std::memory_order_relaxed))
+        return;
+    const int previous = m_recordHeld.fetch_sub(1, std::memory_order_relaxed);
+    if (previous <= 0) {
+        m_recordHeld.store(0, std::memory_order_relaxed);
+        return;
+    }
+    if (previous == 1) {
+        const int len = std::clamp(
+            m_patternLength.load(std::memory_order_relaxed), 1, kSteps);
+        setSelectedStep((selectedStep() + 1) % len);
+    }
 }
 
 void Engine::setRecording(bool on) {
+    m_recordHeld.store(0, std::memory_order_relaxed);
     m_recording.store(on, std::memory_order_relaxed);
 }
 
@@ -1113,6 +1140,12 @@ void Engine::addStepNote(int track, int step, int note, int velocity) {
     if (track < 0 || track >= kTracks || step < 0 || step >= kSteps) return;
     note = std::clamp(note, 0, 127);
     velocity = std::clamp(velocity, 1, 127);
+    // Recording into an inactive step replaces its old chord data. An
+    // active step appends, which is how chords are entered.
+    if (!stepActive(track, step)) {
+        setStepNote(track, step, note, velocity);
+        return;
+    }
     const int count = stepChordCount(track, step);
     for (int i = 0; i < count; ++i) {
         if (stepChordNote(track, step, i) == note) {
@@ -1501,6 +1534,7 @@ const std::string& Engine::samplePath() const {
 }
 
 void Engine::setPlaying(bool playing) {
+    m_recordHeld.store(0, std::memory_order_relaxed);
     if (playing && !m_playing.load(std::memory_order_relaxed))
         m_restart.store(true, std::memory_order_relaxed);
     if (!playing) {

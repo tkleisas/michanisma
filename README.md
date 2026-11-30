@@ -8,13 +8,15 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.2.1** ([changelog](CHANGELOG.md)).
+Current release: **0.3.0** ([changelog](CHANGELOG.md)).
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
 ![Sampler grid: waveform, focus cells and secondary encoders](docs/screenshot-sampler.png)
 
 ![A WAVE lock on step 5 with the LCK05 latch](docs/screenshot-plock.png)
+
+![Step entry: C4 recorded into step 13, armed step advanced to S14](docs/screenshot-step-record.png)
 
 ![An imported drum loop in the sampler](docs/screenshot-import.png)
 
@@ -192,10 +194,14 @@ Slice 1 is running on a physical Android 15 device:
   24 ppqn clock and Start/Stop to every selected output.
 - **Playable**: 2-octave keyboard with octave shift and velocity from touch Y.
   A held key owns its track, so the sequencer does not steal it.
-- **Step record**: REC + a key writes note and velocity to the current
-  playhead step; additional keys append chord notes (up to four). The step
-  pad gets a second LED bar for a chord. Per-step notes play back
-  chromatically.
+- **Step record**: with REC on and the transport stopped, tap a step to arm
+  it, then play a note. Chords are entered by holding notes together; the
+  selection advances one step when the last note is released, and the header
+  shows `S45` style feedback. The first note of a step-entry group replaces the
+  old chord; notes held together append. With REC on and the
+  transport running, notes record at the playhead. Turn REC off to toggle
+  steps on and off with the pads. A chord step gets a second LED bar and
+  per-step notes play back chromatically.
 - **Per-step triggers**: the TRG page selects a step and edits its
   probability (0–100%), ratchet count (1–8) and velocity. The graph draws
   one bar per step on the current page: bar height is probability, black
@@ -278,6 +284,9 @@ cmake --build build -j
 ./build/mich_midi_fx_check
 ./build/mich_theme_check
 ./build/mich_ui_layout_check
+./build/mich_host_sync_check
+./build/mich_step_page_check
+./build/mich_step_record_check
 ```
 
 `mich_plock_check` renders the same step with and without a cutoff lock and
@@ -308,8 +317,9 @@ and project settings; `mich_theme_check` covers the 16-role
 palettes; `mich_ui_layout_check` renders every page/machine/view/theme
 including the UI settings page and checks MCH/SET/UI hitboxes.
 `mich_host_sync_check` covers PPQ alignment and base-value automation;
-`mich_step_page_check` covers 64/128-step paging; `mich_plugin_check`
-exercises the VST3 processor.
+`mich_step_page_check` covers 64/128-step paging; `mich_step_record_check`
+covers step entry, chord grouping, overwrite and live record;
+`mich_plugin_check` exercises the VST3 processor.
 
 Writes `/tmp/mich.wav`, one PPM per parameter page, a LIST-view frame and
 the value-popup frame. No audio device or DAW required.
@@ -382,7 +392,7 @@ release with:
 Tagged release APKs use a dedicated release key stored in repository
 secrets; local builds without those variables fall back to the debug key.
 See [`docs/release.md`](docs/release.md) for signing and local reproduction.
-Version `0.2.1` is tagged `v0.2.1`.
+Version `0.3.0` is tagged `v0.3.0`.
 
 ## Latency
 

@@ -707,14 +707,12 @@ void MichanismaAudioEditor::handleDisplayTap(int x, int y) {
 void MichanismaAudioEditor::handleStep(int index, bool shift) {
     auto& engine = processor_.engine();
     const int step = engine.stepPage() * 16 + index;
+    engine.setSelectedStep(step);
     if (shift) {
         engine.setLockStep(engine.lockStep() == step ? -1 : step);
         return;
     }
-    if (engine.page() == int(mich::Page::Trig)) {
-        engine.setSelectedStep(step);
-        return;
-    }
+    if (engine.page() == int(mich::Page::Trig) || engine.recording()) return;
     engine.toggleStep(engine.track(), step);
 }
 

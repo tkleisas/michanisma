@@ -326,10 +326,11 @@ Java_com_tkleisas_michanisma_Native_nativeToggleStep(JNIEnv*, jobject, jlong h,
                                                      jint step) {
     auto* s = state(h);
     if (!s) return;
-    if (s->engine.page() == int(mich::Page::Trig)) {
-        s->engine.setSelectedStep(step);
+    s->engine.setSelectedStep(step);
+    // Recording is a step-entry mode: the pads choose the target and notes
+    // fill it. Turn REC off to toggle steps on and off.
+    if (s->engine.page() == int(mich::Page::Trig) || s->engine.recording())
         return;
-    }
     s->engine.toggleStep(s->engine.track(), step);
 }
 

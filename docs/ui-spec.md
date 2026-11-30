@@ -239,11 +239,15 @@ the display but uses a silkscreen sans for labels, never the 128×64 face.
   writes a lock at the current playhead. During playback the cells, graphs
   and values follow the playhead's lock values. The 54 sound/machine
   parameters are lockable; insert FX and sends are not yet.
-- **Record:** REC + a key writes note and velocity to the current playhead
-  step and lights it. Additional keys append chord notes (up to four) to
-  the same step; a chord step gets a second LED bar above the normal step
-  LED. REC + a parameter change on the 54 sound/machine parameters writes
-  a p-lock at the current playhead instead of changing the base value.
+- **Step record:** with REC on and the transport stopped, a step pad selects
+  the entry step (it does not toggle while REC is on). The header shows
+  `S<step>`. Playing a note writes it to that step; notes held together form
+  a chord (up to four). When the last note is released the selection advances
+  one step, wrapping at the pattern end. The first note of a step-entry group
+  replaces the old chord; notes held together append. With REC off
+  the pads toggle steps normally. REC + play records at the playhead.
+  REC + a parameter change on the 54 sound/machine parameters writes a p-lock
+  at the current playhead/entry step instead of changing the base value.
   During playback the LCD follows the playhead p-locks, so values change
   step by step. Pattern swing is edited from the TRG page's `SWG` cell.
 - **Sample import:** LOAD in the track column opens the system picker.

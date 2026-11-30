@@ -419,6 +419,8 @@ bool Engine::loadState(const std::string& data, std::string& error) {
     setPage(0);
     m_row.store(0, std::memory_order_relaxed);
     m_lockStep.store(-1, std::memory_order_relaxed);
+    m_recording.store(false, std::memory_order_relaxed);
+    m_recordHeld.store(0, std::memory_order_relaxed);
     return true;
 }
 
@@ -493,6 +495,7 @@ void Engine::newProject() {
     resetFx();
     resetSends();
     m_recording.store(false, std::memory_order_relaxed);
+    m_recordHeld.store(0, std::memory_order_relaxed);
     m_lockStep.store(-1, std::memory_order_relaxed);
     m_modSlot.store(0, std::memory_order_relaxed);
     for (int t = 0; t < kTracks; ++t)

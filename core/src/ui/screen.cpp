@@ -1449,6 +1449,9 @@ void Screen::draw(Canvas& c, const Engine& e, uint64_t nowMs) {
     else if (playing && head >= 0)
         std::snprintf(right, sizeof(right), "%d %.1f", head + 1,
                       double(e.tempo()));
+    else if (e.recording())
+        std::snprintf(right, sizeof(right), "S%02d %.1f",
+                      e.selectedStep() + 1, double(e.tempo()));
     else
         std::snprintf(right, sizeof(right), "-- %.1f", double(e.tempo()));
     c.textAligned(Align::Right, 2, 124, 1, right, kWhite);

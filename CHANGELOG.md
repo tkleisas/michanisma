@@ -4,6 +4,24 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- Proper step-entry workflow: with REC on and stopped, tap a step to arm it,
+  play notes or held chords, and the selection advances automatically when
+  the last note is released.
+- The first note of a step-entry group replaces the old chord; held notes
+  append, preserving chord entry.
+- The LCD header shows the armed step (`S45`) during step recording.
+
+### Changed
+
+- While REC is on, step pads select the entry step instead of toggling;
+  turn REC off to toggle steps on and off.
+- Live step recording with the transport running still writes at the
+  playhead.
+
 ## [0.2.1] - 2026-11-30
 
 ### Fixed
@@ -58,6 +76,7 @@ First public release.
 - The Android app remains the reference frontend; the VST3 uses the same
   renderer and engine.
 
+[0.3.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.3.0
 [0.2.1]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.1
 [0.2.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tkleisas/michanisma/releases/tag/v0.1.0
