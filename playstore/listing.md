@@ -54,13 +54,11 @@ https://github.com/tkleisas/michanisma
 
 Android 10 or later. MIDI hardware is optional.
 
-## What's new in 0.3.2
+## What's new in 0.3.4
 
-• Google Play App Bundle with R8 and resource shrinking
-• 16 KB page-size support for newer Android devices
-• Step-entry workflow with chord grouping and automatic advance
-• Correct absolute-step p-locks on paged patterns
-• Version reported from the release tag across Android, VST3 and the UI
+• Tap the tempo readout and turn the jog to set BPM
+• FINE gives 0.1 BPM steps; hold the jog to reset to 120
+• Tempo saves with the project
 
 ## Category
 
