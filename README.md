@@ -8,7 +8,7 @@ wavetable/FM sources, a clean 24 dB filter, hard envelopes, and a lo-fi stage
 that is part of the sound. One C++20 engine, two frontends — a JUCE VST3 and
 an Android app on Oboe.
 
-Current release: **0.3.2** ([changelog](CHANGELOG.md)) · [website](https://tkleisas.github.io/michanisma/) · [79-second promo](https://tkleisas.github.io/michanisma/#video) · [privacy](https://tkleisas.github.io/michanisma/privacy.html)
+Current release: **0.3.3** ([changelog](CHANGELOG.md)) · [website](https://tkleisas.github.io/michanisma/) · [79-second promo](https://tkleisas.github.io/michanisma/#video) · [privacy](https://tkleisas.github.io/michanisma/privacy.html)
 
 ![Michanisma on Android: AMP page, focus cells, 16-colour theme and full-height volume slider](docs/screenshot-android.png)
 
@@ -419,7 +419,7 @@ Tagged release APKs use a dedicated release key stored in repository
 secrets; local builds without those variables fall back to the debug key.
 See [`docs/release.md`](docs/release.md) for signing and local reproduction.
 The public version comes from the git tag (`git describe`); `VERSION` is only
-a fallback for source tarballs. Version `0.3.2` is tagged `v0.3.2`.
+a fallback for source tarballs. Version `0.3.3` is tagged `v0.3.3`.
 
 ## Latency
 

@@ -4,6 +4,19 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-12-01
+
+### Fixed
+
+- VST3 host compatibility: the host-facing surface is now 37 macros (four
+  per track plus five globals) instead of every engine parameter, and
+  JUCE's 16x130 MIDI-CC automation parameters are disabled. Hosts that
+  build a widget per parameter, such as YAWN, no longer create thousands
+  of controls and stall.
+- VST3 state is gzip-compressed (~5 KB instead of ~574 KB), so hosts that
+  transfer state over a pipe do not block on project or editor load. Raw
+  and zlib-framed legacy states still load.
+
 ## [0.3.2] - 2026-11-30
 
 ### Added
