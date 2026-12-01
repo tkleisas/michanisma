@@ -11,7 +11,7 @@
 namespace mich::ui {
 
 struct Hit {
-    enum Type { None, Param, Page, Bank, Cell, Action };
+    enum Type { None, Param, Page, Bank, Cell, Action, Tempo };
     Type type = None;
     int index = 0;
 };

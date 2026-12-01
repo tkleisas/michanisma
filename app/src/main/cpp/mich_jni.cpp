@@ -241,6 +241,12 @@ Java_com_tkleisas_michanisma_Native_nativeTouch(JNIEnv*, jobject, jlong h,
         x, y, s->engine.machine(s->engine.track()), page,
         s->engine.gridView());
 
+    if (hit.type == mich::ui::Hit::Tempo) {
+        s->engine.setTempoFocus(!s->engine.tempoFocus());
+        return;
+    }
+    s->engine.setTempoFocus(false);
+
     if (hit.type == mich::ui::Hit::Page) {
         if (hit.index == 0 && page == 0)
             s->engine.nextSourcePage();

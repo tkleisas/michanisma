@@ -207,6 +207,7 @@ bool Engine::loadState(const std::string& data, std::string& error) {
 
     m_projectName = j.value("name", std::string("PROJECT 01"));
     setTempo(j.value("tempo", 120.0f));
+    m_tempoFocus.store(false, std::memory_order_relaxed);
 
     if (j.contains("machines") && j["machines"].is_array()) {
         for (int t = 0; t < kTracks && t < int(j["machines"].size()); ++t) {
@@ -428,6 +429,7 @@ void Engine::newProject() {
     m_projectName = "PROJECT 01";
     m_projectPath.clear();
     setTempo(120.0f);
+    m_tempoFocus.store(false, std::memory_order_relaxed);
 
     for (int t = 0; t < kTracks; ++t) {
         const Machine m = t == kTracks - 1 ? Machine::Sampler : Machine::Boreas;

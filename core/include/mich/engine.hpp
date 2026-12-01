@@ -306,6 +306,8 @@ public:
     void nextSourcePage();
     void setRow(int row);
     int row() const;
+    void setTempoFocus(bool on);
+    bool tempoFocus() const;
     void jog(int detents, bool fine = false, float speed = 0.0f);
     void jogCell(int slot, int detents, bool fine = false,
                  float speed = 0.0f);
@@ -539,6 +541,7 @@ private:
     std::atomic<uint8_t> m_modDest[kTracks][4];
     std::atomic<float> m_modAmount[kTracks][4];
     std::atomic<bool> m_gridView{true};
+    std::atomic<bool> m_tempoFocus{false};
     std::atomic<float> m_envLevelUi[kTracks];
     std::atomic<int> m_envStageUi[kTracks];
     std::atomic<float> m_lfoPhaseUi[kTracks];

@@ -1717,6 +1717,14 @@ int Engine::row() const {
     return std::clamp(m_row.load(std::memory_order_relaxed), 0, 7);
 }
 
+void Engine::setTempoFocus(bool on) {
+    m_tempoFocus.store(on, std::memory_order_relaxed);
+}
+
+bool Engine::tempoFocus() const {
+    return m_tempoFocus.load(std::memory_order_relaxed);
+}
+
 bool Engine::gridView() const {
     return m_gridView.load(std::memory_order_relaxed);
 }
@@ -1929,6 +1937,14 @@ void Engine::jogParam(int t, int p, int detents, bool fine, float speed) {
 
 void Engine::jog(int detents, bool fine, float speed) {
     if (detents == 0) return;
+    if (m_tempoFocus.load(std::memory_order_relaxed)) {
+        const float step = fine ? 0.1f
+                                : speed > 45.0f ? 5.0f
+                                : speed > 15.0f ? 2.0f : 1.0f;
+        setTempo(m_tempo.load(std::memory_order_relaxed) +
+                 float(detents) * step);
+        return;
+    }
     const int t = m_track.load(std::memory_order_relaxed);
     const int page = m_page.load(std::memory_order_relaxed);
 
@@ -1961,6 +1977,7 @@ void Engine::jog(int detents, bool fine, float speed) {
 
 void Engine::jogCell(int slot, int detents, bool fine, float speed) {
     if (detents == 0) return;
+    m_tempoFocus.store(false, std::memory_order_relaxed);
     const int page = m_page.load(std::memory_order_relaxed);
     if (!m_gridView.load(std::memory_order_relaxed) || !pageHasGrid(page))
         return;
@@ -1972,6 +1989,7 @@ void Engine::jogCell(int slot, int detents, bool fine, float speed) {
 }
 
 void Engine::resetCell(int slot) {
+    m_tempoFocus.store(false, std::memory_order_relaxed);
     const int page = m_page.load(std::memory_order_relaxed);
     if (!m_gridView.load(std::memory_order_relaxed) || !pageHasGrid(page))
         return;
@@ -1981,6 +1999,7 @@ void Engine::resetCell(int slot) {
 }
 
 void Engine::cycleParam(int delta) {
+    if (m_tempoFocus.load(std::memory_order_relaxed)) return;
     const int page = m_page.load(std::memory_order_relaxed);
     if (gridView() && pageHasGrid(page)) {
         int row = m_row.load(std::memory_order_relaxed);
@@ -2003,6 +2022,10 @@ void Engine::cycleParam(int delta) {
 }
 
 void Engine::resetParam() {
+    if (m_tempoFocus.load(std::memory_order_relaxed)) {
+        setTempo(120.0f);
+        return;
+    }
     const int t = m_track.load(std::memory_order_relaxed);
     const int page = m_page.load(std::memory_order_relaxed);
     if (page == int(Page::Mach)) {

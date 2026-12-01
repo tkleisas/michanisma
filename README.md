@@ -194,8 +194,10 @@ Slice 1 is running on a physical Android 15 device:
   where channels 1–8 map to tracks 1–8 and other channels fall back to the
   selected track.
   Incoming clock estimates the tempo and MIDI Start/Stop drives transport.
-  The sequencer sends note on/off with per-step velocity and ratchets, plus
-  24 ppqn clock and Start/Stop to every selected output.
+  Tap the header tempo readout to focus it, then turn the main jog to set
+  BPM (FINE gives 0.1 BPM steps; hold resets to 120). The tempo saves with
+  the project. The sequencer sends note on/off with per-step velocity and
+  ratchets, plus 24 ppqn clock and Start/Stop to every selected output.
 - **Playable**: 2-octave keyboard with octave shift and velocity from touch Y.
   A held key owns its track, so the sequencer does not steal it.
 - **Step record**: with REC on and the transport stopped, tap a step to arm

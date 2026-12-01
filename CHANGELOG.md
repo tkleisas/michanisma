@@ -4,6 +4,14 @@ All notable changes to Michanisma are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Android: tap the header tempo readout to focus it, then turn the main jog
+  to set BPM (FINE gives 0.1 BPM steps; hold resets to 120). The tempo saves
+  with the project.
+
 ## [0.3.3] - 2026-12-01
 
 ### Fixed

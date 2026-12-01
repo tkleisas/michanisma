@@ -208,8 +208,11 @@ the display but uses a silkscreen sans for labels, never the 128×64 face.
   badge (`B`/`S`/`D`), PLAY and REC at the bottom, then a `LOAD`/`MIDI`
   button pair. The active track inverts.
 - **Header:** track tag and last note on the left; step position and tempo
-  on the right (`09 120.0`, `-- 120.0` stopped, `LCK05` while locking). On
-  grid pages the centre holds the `LIST`/`GRID` view toggle.
+  on the right (`09 120.0`, `-- 120.0` stopped, `LCK05` while locking). Tap
+  the tempo readout to focus it: the header inverts and the main jog edits
+  BPM (0.1 with FINE, hold resets to 120). Tapping elsewhere returns the jog
+  to the selected parameter. On grid pages the centre holds the
+  `LIST`/`GRID` view toggle.
 - **Footer:** four banks of six pages plus `MOR`, seven fixed 18 px tabs
   spanning the width. Bank A (sound): machine page, FLT, AMP, LFO, LOF,
   MCH. Bank B (state): PTN, SNG, PRJ, FX, SND, MIX. Bank C (space): REV,

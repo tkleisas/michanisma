@@ -6,6 +6,7 @@
 #include "mich/ui/canvas.hpp"
 #include "mich/ui/screen.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <memory>
 #include <set>
@@ -160,6 +161,39 @@ int main() {
     if (moved < 10) {
         std::fprintf(stderr, "FAIL: active granular spray is static (%d)\n",
                      moved);
+        return 1;
+    }
+
+    // Header tempo readout: tap focuses it, the main jog edits it, hold
+    // resets it to 120, and a cell drag leaves tempo focus.
+    const Hit tempo = Screen::hitTest(100, 4, mich::Machine::Boreas,
+                                      int(Page::Amp), true);
+    if (tempo.type != mich::ui::Hit::Tempo) {
+        std::fprintf(stderr, "FAIL: tempo readout hitbox\n");
+        return 1;
+    }
+    e->setTempo(120.0f);
+    e->setTempoFocus(true);
+    e->jog(1, false, 0.0f);
+    if (std::fabs(e->tempo() - 121.0f) > 0.001f) {
+        std::fprintf(stderr, "FAIL: jog did not raise tempo\n");
+        return 1;
+    }
+    e->jog(1, true, 0.0f);
+    if (std::fabs(e->tempo() - 121.1f) > 0.001f) {
+        std::fprintf(stderr, "FAIL: fine jog did not raise tempo\n");
+        return 1;
+    }
+    e->resetParam();
+    if (std::fabs(e->tempo() - 120.0f) > 0.001f || !e->tempoFocus()) {
+        std::fprintf(stderr, "FAIL: tempo hold-reset\n");
+        return 1;
+    }
+    e->setPage(int(Page::Amp));
+    e->setGridView(true);
+    e->jogCell(0, 1, false, 0.0f);
+    if (e->tempoFocus()) {
+        std::fprintf(stderr, "FAIL: cell jog did not leave tempo focus\n");
         return 1;
     }
 

@@ -1297,6 +1297,7 @@ Hit Screen::hitTest(int x, int y, Machine machine, int page, bool gridView) {
 
     if (pageHasGrid(page) && y < 9 && x >= 46 && x < 77)
         return {Hit::Action, 10};  // LIST / GRID toggle
+    if (y < 9 && x >= 80) return {Hit::Tempo, 0};  // tempo readout / focus
 
     // Footer: 6 page tabs plus MOR.
     if (y >= 56 && y < 64) {
@@ -1456,7 +1457,10 @@ void Screen::draw(Canvas& c, const Engine& e, uint64_t nowMs) {
                       e.selectedStep() + 1, double(e.tempo()));
     else
         std::snprintf(right, sizeof(right), "-- %.1f", double(e.tempo()));
-    c.textAligned(Align::Right, 2, 124, 1, right, kWhite);
+    const bool tempoFocus = e.tempoFocus();
+    if (tempoFocus) c.fill(86, 0, 40, 8, kWhite);
+    c.textAligned(Align::Right, 2, 124, 1, right,
+                  tempoFocus ? kBlack : kWhite);
 
     // ---- body ----
     if (pageHasGrid(page) && e.gridView()) {
