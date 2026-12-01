@@ -128,15 +128,23 @@ Import (SAF picker → app storage → WAV/AIFF decode) is the next sampler step
   address-filtered scan on resume. `MidiSelection` holds the pure key,
   name and persistence rules and is covered by JVM tests.
 - **VST3/standalone**: `plugin/` is a JUCE wrapper with no musical logic.
-  The processor owns one `Engine`, exposes 450 host parameters (8x54
-  track sound/machine parameters plus 18 globals) through custom
-  `AudioProcessorParameter` objects, and renders interleaved stereo into
-  the host buffer. The editor blits the same 128x64 `Canvas`; four
-  physical-style knobs map to `focusParam(0..3)` on grid pages and to the
-  first four list rows otherwise. Host transport supplies BPM, play state
-  and PPQ; `syncToHostPosition` aligns the sequencer at a seek or start.
-  The host `MemoryBlock` wraps `saveState` plus UI track/page/view fields.
-  A headless `mich_plugin_check` exercises audio, MIDI, host sync and state.
+  The processor owns one `Engine` and exposes a compact host surface: 37
+  macros (four per track — `LEVEL`, `CUTOFF`, `PAN`, `DLY SEND` — plus
+  `MASTER LEVEL`, `STEREO WIDTH`, `LIMITER`, `REVERB RETURN` and
+  `DELAY RETURN`) through custom `AudioProcessorParameter` objects. Deep
+  machine editing stays in the LCD/editor. JUCE's 16x130 MIDI-CC
+  automation parameters are disabled
+  (`JUCE_VST3_EMULATE_MIDI_CC_WITH_PARAMETERS=0`) so hosts that build a
+  widget per parameter do not stall; MIDI CC input still reaches
+  `processBlock`. The processor renders interleaved stereo into the host
+  buffer. The editor blits the same 128x64 `Canvas`; four physical-style
+  knobs map to `focusParam(0..3)` on grid pages and to the first four list
+  rows otherwise. Host transport supplies BPM, play state and PPQ;
+  `syncToHostPosition` aligns the sequencer at a seek or start. The host
+  `MemoryBlock` wraps a gzip-compressed `ValueTree` containing `saveState`
+  plus UI track/page/view fields (~5 KB instead of ~574 KB); raw and
+  zlib-framed legacy states are still accepted. A headless
+  `mich_plugin_check` exercises audio, MIDI, host sync and state.
 - **Project**: JSON (nlohmann, version 10) stores name, machine assignments,
   144 per-track parameter slots (sound, machine extras, insert FX and
   sends), 18 global effect parameters, 16 patterns (length, step words, notes,

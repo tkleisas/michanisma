@@ -140,9 +140,13 @@ Slice 1 is running on a physical Android 15 device:
   knobs mirror the focus row on every parameter page; the display handles
   page, bank, cell, machine, step and pattern selection, and SHIFT+step
   latches a p-lock. Host transport, tempo, PPQ seeks, MIDI input and host
-  automation drive the engine. All 8x54 sound/machine parameters and 18
-  globals are exposed to the host; the complete project is stored in the
-  VST3 state blob. Build with `-DMICH_BUILD_VST3=ON`.
+  automation drive the engine. The host surface is 37 macros: four per
+  track (`LEVEL`, `CUTOFF`, `PAN`, `DLY SEND`) plus `MASTER LEVEL`,
+  `STEREO WIDTH`, `LIMITER`, `REVERB RETURN` and `DELAY RETURN`. Deep
+  editing stays in the LCD. The complete project is stored as
+  gzip-compressed VST3 state (~5 KB instead of ~574 KB), so hosts that
+  transfer state over a pipe do not stall. Build with
+  `-DMICH_BUILD_VST3=ON`.
 - **UI settings**: bank D's `UI` page sets MIDI input routing and the value
   popup size (`FULL`, `SMALL`, `OFF`). SMALL puts a one-line readout in the
   header; OFF leaves the whole parameter body visible. Popup mode saves

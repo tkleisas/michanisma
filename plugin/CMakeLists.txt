@@ -26,6 +26,10 @@ target_compile_definitions(Michanisma PRIVATE
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_REPORT_APP_USAGE=0
+    # JUCE otherwise exposes 16 x 130 MIDI-CC automation parameters on top of
+    # our macros. Hosts that build a control per parameter (YAWN) then create
+    # thousands of widgets and stall. MIDI CC input still reaches processBlock.
+    JUCE_VST3_EMULATE_MIDI_CC_WITH_PARAMETERS=0
 )
 
 target_include_directories(Michanisma PRIVATE

@@ -53,7 +53,7 @@ bool finite(const juce::AudioBuffer<float>& b) {
 
 int main() {
     auto processor = std::make_unique<MichanismaAudioProcessor>();
-    if (int(processor->getParameters().size()) != 8 * 54 + 18)
+    if (int(processor->getParameters().size()) != 8 * 4 + 5)
         return fail("parameter count");
     if (!processor->hasEditor()) return fail("no editor");
     if (!processor->acceptsMidi()) return fail("no MIDI input");
@@ -98,7 +98,7 @@ int main() {
     processor->setPlayHead(nullptr);
     if (auto* p0 = processor->getParameters()[0]) {
         p0->setValueNotifyingHost(0.77f);
-        if (std::fabs(processor->engine().param(0, mich::pid::Wave) - 0.77f) >
+        if (std::fabs(processor->engine().param(0, mich::pid::Level) - 0.77f) >
             0.002f)
             return fail("host parameter did not reach the engine");
     }
@@ -109,11 +109,19 @@ int main() {
     juce::MemoryBlock state;
     processor->getStateInformation(state);
     if (state.getSize() == 0) return fail("empty host state");
+    std::printf("host state size: %zu\n", state.getSize());
+    if (state.getSize() > 100000)
+        return fail("host state is too large; gzip may be missing");
+    const auto* stateBytes = static_cast<const uint8_t*>(state.getData());
+    if (state.getSize() < 2 || stateBytes[0] != 0x1f || stateBytes[1] != 0x8b)
+        return fail("host state is not gzip-framed");
 
     auto restored = std::make_unique<MichanismaAudioProcessor>();
     restored->setRateAndBufferSizeDetails(48000.0, 512);
     restored->prepareToPlay(48000.0, 512);
     restored->setStateInformation(state.getData(), int(state.getSize()));
+    std::printf("restored cut: %.4f\n",
+                double(restored->engine().param(0, mich::pid::Cut)));
     if (std::fabs(restored->engine().param(0, mich::pid::Cut) - 0.321f) >
         0.002f)
         return fail("host state did not restore parameters");

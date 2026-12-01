@@ -72,9 +72,11 @@ private:
     mich::Engine engine_;
     mich::ui::Screen screen_;
 
-    std::array<std::array<juce::AudioProcessorParameter*, 54>, 8>
+    // Keep the host-facing surface compact: four macros per track plus five
+    // global macros. Deep editing stays in the shared LCD/editor.
+    std::array<std::array<juce::AudioProcessorParameter*, 4>, 8>
         trackParams_{};
-    std::array<juce::AudioProcessorParameter*, 18> globalParams_{};
+    std::array<juce::AudioProcessorParameter*, 5> globalParams_{};
 
     std::vector<float> interleaved_;
     int scratchFrames_ = 0;

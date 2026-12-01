@@ -3,21 +3,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 #include "PluginEditor.h"
 #include "mich/io/audio_file.hpp"
 
 namespace {
-
-juce::String trackParameterName(mich::Machine machine, int track, int param) {
-    return "T" + juce::String(track + 1) + " " +
-           juce::String(mich::paramInfo(machine, param).name);
-}
-
-juce::String parameterId(int track, int param) {
-    return "t" + juce::String(track + 1) + "p" +
-           juce::String(param).paddedLeft('0', 2);
-}
 
 }  // namespace
 
@@ -106,23 +97,40 @@ MichanismaAudioProcessor::MichanismaAudioProcessor()
 MichanismaAudioProcessor::~MichanismaAudioProcessor() = default;
 
 void MichanismaAudioProcessor::createParameters() {
+    static const int kTrackMacroParams[4] = {
+        mich::pid::Level, mich::pid::Cut, mich::pid::Pan, 60};
+    static const char* const kTrackMacroNames[4] = {
+        "LEVEL", "CUTOFF", "PAN", "DLY SEND"};
+    static const char* const kTrackMacroIds[4] = {
+        "level", "cut", "pan", "send"};
     for (int track = 0; track < mich::Engine::kTracks; ++track) {
-        const auto machine = engine_.machine(track);
-        for (int param = 0; param < mich::kLockParams; ++param) {
+        for (int slot = 0; slot < 4; ++slot) {
+            const int param = kTrackMacroParams[slot];
             auto* p = new EngineParameter(
                 *this, track, param,
-                trackParameterName(machine, track, param),
-                parameterId(track, param));
+                "T" + juce::String(track + 1) + " " + kTrackMacroNames[slot],
+                "t" + juce::String(track + 1) + kTrackMacroIds[slot]);
             addParameter(p);
-            trackParams_[size_t(track)][size_t(param)] = p;
+            trackParams_[size_t(track)][size_t(slot)] = p;
         }
     }
-    for (int i = 0; i < mich::kGlobalCount; ++i) {
-        const int param = mich::kGlobalBase + i;
-        const auto info = mich::paramInfo(mich::Machine::Boreas, param);
+
+    struct GlobalMacro {
+        int param;
+        const char* name;
+        const char* id;
+    };
+    static const GlobalMacro kGlobalMacros[5] = {
+        {mich::kMstrBase + 2, "MASTER LEVEL", "master"},
+        {mich::kMstrBase + 1, "STEREO WIDTH", "width"},
+        {mich::kMstrBase + 0, "LIMITER", "limiter"},
+        {mich::kRevBase + 5, "REVERB RETURN", "revret"},
+        {mich::kDlyBase + 5, "DELAY RETURN", "dlyret"},
+    };
+    for (int i = 0; i < 5; ++i) {
         auto* p = new EngineParameter(
-            *this, 0, param, juce::String(info.name),
-            "g" + juce::String(i).paddedLeft('0', 2));
+            *this, 0, kGlobalMacros[i].param, kGlobalMacros[i].name,
+            kGlobalMacros[i].id);
         addParameter(p);
         globalParams_[size_t(i)] = p;
     }
@@ -271,11 +279,19 @@ juce::AudioProcessorEditor* MichanismaAudioProcessor::createEditor() {
 juce::AudioProcessorParameter* MichanismaAudioProcessor::parameterFor(
     int track, int param) const {
     if (track < 0 || track >= mich::Engine::kTracks) return nullptr;
-    if (param >= 0 && param < mich::kLockParams)
-        return trackParams_[size_t(track)][size_t(param)];
-    if (param >= mich::kGlobalBase &&
-        param < mich::kGlobalBase + mich::kGlobalCount)
-        return globalParams_[size_t(param - mich::kGlobalBase)];
+    if (param == mich::pid::Level)
+        return trackParams_[size_t(track)][0];
+    if (param == mich::pid::Cut)
+        return trackParams_[size_t(track)][1];
+    if (param == mich::pid::Pan)
+        return trackParams_[size_t(track)][2];
+    if (param == 60)
+        return trackParams_[size_t(track)][3];
+    if (param == mich::kMstrBase + 2) return globalParams_[0];
+    if (param == mich::kMstrBase + 1) return globalParams_[1];
+    if (param == mich::kMstrBase + 0) return globalParams_[2];
+    if (param == mich::kRevBase + 5) return globalParams_[3];
+    if (param == mich::kDlyBase + 5) return globalParams_[4];
     return nullptr;
 }
 
@@ -331,15 +347,54 @@ void MichanismaAudioProcessor::getStateInformation(juce::MemoryBlock& destData) 
     tree.setProperty("grid", engine_.gridView(), nullptr);
     tree.setProperty("sourcePage", engine_.sourcePage(), nullptr);
 
-    juce::MemoryOutputStream out(destData, false);
-    tree.writeToStream(out);
+    // JSON state is dense and mostly empty pattern data. Gzip keeps the host
+    // state around 6 KB instead of ~574 KB, avoiding host pipe/UI stalls.
+    juce::MemoryBlock raw;
+    {
+        juce::MemoryOutputStream out(raw, false);
+        tree.writeToStream(out);
+    }
+    destData.reset();
+    {
+        juce::MemoryOutputStream compressed(destData, false);
+        juce::GZIPCompressorOutputStream gzip(
+            compressed, 9,
+            juce::GZIPCompressorOutputStream::windowBitsGZIP);
+        gzip.write(raw.getData(), raw.getSize());
+        gzip.flush();
+    }
 }
 
 void MichanismaAudioProcessor::setStateInformation(const void* data,
                                                     int sizeInBytes) {
     if (data == nullptr || sizeInBytes <= 0) return;
 
-    juce::ValueTree tree = juce::ValueTree::readFromData(data, size_t(sizeInBytes));
+    // State is gzip-framed. Older builds wrote zlib framing, and older hosts
+    // may still hold the raw ValueTree, so accept all three formats. Cap the
+    // decompressed size so a malformed project cannot exhaust host memory.
+    constexpr juce::int64 kMaxStateBytes = 16 * 1024 * 1024;
+    const auto* bytes = static_cast<const uint8_t*>(data);
+    const bool isGzip =
+        sizeInBytes >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b;
+    juce::MemoryBlock raw;
+    {
+        juce::MemoryInputStream input(data, size_t(sizeInBytes), false);
+        juce::GZIPDecompressorInputStream stream(
+            &input, false,
+            isGzip ? juce::GZIPDecompressorInputStream::gzipFormat
+                   : juce::GZIPDecompressorInputStream::zlibFormat);
+        juce::MemoryOutputStream out(raw, false);
+        out.writeFromInputStream(stream, kMaxStateBytes);
+    }
+    juce::ValueTree tree = raw.getSize() > 0
+        ? juce::ValueTree::readFromData(raw.getData(), raw.getSize())
+        : juce::ValueTree();
+    if (!tree.isValid() || !tree.hasProperty("engine")) {
+        raw.setSize(size_t(sizeInBytes));
+        std::memcpy(raw.getData(), data, size_t(sizeInBytes));
+        tree = juce::ValueTree::readFromData(raw.getData(), raw.getSize());
+    }
+
     std::string state;
     int track = 0;
     int page = 0;
@@ -355,7 +410,8 @@ void MichanismaAudioProcessor::setStateInformation(const void* data,
         grid = bool(tree.getProperty("grid", true));
         sourcePage = int(tree.getProperty("sourcePage", 0));
     } else {
-        state.assign(static_cast<const char*>(data), size_t(sizeInBytes));
+        state.assign(static_cast<const char*>(raw.getData()),
+                     size_t(raw.getSize()));
     }
 
     std::string error;

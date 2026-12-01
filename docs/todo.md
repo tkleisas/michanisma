@@ -210,8 +210,13 @@ one global reverb, per-track sends, a third footer bank and a MIX page.
 - Shared 128x64 framebuffer and the same panel vocabulary as Android.
 - Host BPM, play/stop and PPQ seek sync; MIDI note input; `FREE PLAY` for
   standalone hosts that report a stopped playhead.
-- State/preset blob wraps the complete engine project and UI position.
-- 450 host parameters: 8x54 sound/machine parameters and 18 globals.
+- State/preset blob wraps the complete engine project and UI position,
+  gzip-compressed to ~5 KB for the host.
+- 37 host macros: four per track (`LEVEL`, `CUTOFF`, `PAN`, `DLY SEND`)
+  plus `MASTER LEVEL`, `STEREO WIDTH`, `LIMITER`, `REVERB RETURN` and
+  `DELAY RETURN`. Deep machine parameters stay in the LCD editor.
+  JUCE's 16x130 MIDI-CC automation parameters are disabled so hosts do
+  not build thousands of widgets.
 - `mich_plugin_check` covers audio, MIDI, PPQ sync and state; pluginval
   passes audio, automation, state and editor tests.
 
