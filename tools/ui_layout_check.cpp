@@ -172,6 +172,15 @@ int main() {
         std::fprintf(stderr, "FAIL: tempo readout hitbox\n");
         return 1;
     }
+    Canvas focusOn, focusOff;
+    e->setTempoFocus(true);
+    screen.draw(focusOn, *e, 1000);
+    e->setTempoFocus(false);
+    screen.draw(focusOff, *e, 1000);
+    if (focusOn.at(88, 4) == focusOff.at(88, 4)) {
+        std::fprintf(stderr, "FAIL: tempo focus has no visual feedback\n");
+        return 1;
+    }
     e->setTempo(120.0f);
     e->setTempoFocus(true);
     e->jog(1, false, 0.0f);
